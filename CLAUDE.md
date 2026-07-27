@@ -216,6 +216,7 @@ SAE_Implementor/
 │   ├── fct_fh_me.R            # FH with measurement error
 │   ├── fct_selection.R
 │   ├── fct_diagnostics.R
+│   ├── utils_parse.R           # CSV encoding/delimiter detection (Phase 2)
 │   └── utils_validate.R
 ├── inst/
 │   ├── i18n/translations.json
@@ -231,6 +232,9 @@ SAE_Implementor/
 ├── deploy/
 │   ├── export_shinylive.R
 │   └── offline_launcher/
+├── tools/                      # CI guardrail scripts (Phase 1/2)
+│   ├── check_hardcoded_strings.R
+│   └── check_translation_coverage.R
 └── .github/workflows/
 ```
 
