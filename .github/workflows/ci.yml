@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      NOT_CRAN: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: "4.5.0"
+          use-public-rspm: true
+
+      - uses: browser-actions/setup-chrome@v1
+
+      - name: Install R package dependencies
+        run: |
+          install.packages(c(
+            "shiny", "bslib", "shiny.i18n", "jsonlite",
+            "testthat", "shinytest2", "lintr"
+          ))
+        shell: Rscript {0}
+
+      - name: Hard-coded UI string check (CLAUDE.md section A9)
+        run: Rscript tools/check_hardcoded_strings.R
+
+      - name: Lint
+        run: |
+          lints <- lintr::lint_dir(".", relative_path = TRUE)
+          print(lints)
+          if (length(lints) > 0) quit(status = 1)
+        shell: Rscript {0}
+
+      - name: Unit tests (testthat)
+        run: |
+          res <- testthat::test_dir("tests/testthat", reporter = "summary")
+          df <- as.data.frame(res)
+          if (sum(df$failed) > 0 || sum(df$error) > 0) quit(status = 1)
+        shell: Rscript {0}
+
+      - name: End-to-end tests (shinytest2)
+        run: |
+          res <- testthat::test_dir("tests/shinytest2", reporter = "summary")
+          df <- as.data.frame(res)
+          if (sum(df$failed) > 0 || sum(df$error) > 0) quit(status = 1)
+        shell: Rscript {0}

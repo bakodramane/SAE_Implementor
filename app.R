@@ -1,0 +1,81 @@
+library(shiny)
+library(bslib)
+library(shiny.i18n)
+
+for (module_file in list.files("R", pattern = "\\.R$", full.names = TRUE)) {
+  source(module_file, local = FALSE)
+}
+
+i18n <- Translator$new(translation_json_path = "inst/i18n/translations.json")
+i18n$set_translation_language("en")
+
+# The language picker shows each language's own endonym ("English",
+# "Français") regardless of the currently selected UI language, per
+# standard practice for language switchers -- a reader who cannot read the
+# current language must still be able to find their own. This is the one
+# deliberate exception to "every UI string goes through i18n$t()": a
+# language's name in its own language is not translated content.
+language_choices <- c("English" = "en", "Français" = "fr")
+
+ui <- function(request) {
+  # usei18n(i18n) must run -- and its use_js() side effect take hold --
+  # before ANY i18n$t() call below is evaluated, or that call resolves
+  # with private$js still FALSE and returns a plain, non-retranslatable
+  # string (see docs/DEVELOPMENT.md). Assigning it here, as the first
+  # statement in this function, forces that eagerly; leaving usei18n(i18n)
+  # to be discovered lazily as one of many page_navbar() arguments does
+  # not reliably do so, since R does not guarantee argument evaluation
+  # order and both title= and nav_panel(title = i18n$t(...)) are
+  # evaluated ahead of header= in practice.
+  i18n_head <- usei18n(i18n)
+
+  page_navbar(
+    title = i18n$t("SAE_Implementor"),
+    id = "main_nav",
+    theme = bs_theme(version = 5),
+    header = tagList(
+      i18n_head,
+      div(
+        class = "text-muted px-3 pb-2 small",
+        i18n$t("Small area estimation, from CSV to report.")
+      )
+    ),
+    nav_panel(title = i18n$t("Upload"), value = "upload", mod_upload_ui("upload", i18n)),
+    nav_panel(title = i18n$t("Column mapping"), value = "mapping", mod_mapping_ui("mapping", i18n)),
+    nav_panel(title = i18n$t("Method"), value = "method", mod_method_ui("method", i18n)),
+    nav_panel(title = i18n$t("Auxiliary selection"), value = "selection", mod_selection_ui("selection", i18n)),
+    nav_panel(title = i18n$t("Estimation"), value = "estimate", mod_estimate_ui("estimate", i18n)),
+    nav_panel(title = i18n$t("Diagnostics and report"), value = "diagnostics", mod_diagnostics_ui("diagnostics", i18n)),
+    nav_panel(title = i18n$t("Dashboard"), value = "dashboard", mod_dashboard_ui("dashboard", i18n)),
+    nav_spacer(),
+    nav_item(
+      div(
+        class = "d-flex align-items-center gap-2 pe-2",
+        span(i18n$t("Language"), class = "small text-muted"),
+        selectInput(
+          inputId = "selected_language",
+          label = NULL,
+          choices = language_choices,
+          selected = i18n$get_key_translation(),
+          width = "130px"
+        )
+      )
+    )
+  )
+}
+
+server <- function(input, output, session) {
+  observeEvent(input$selected_language, {
+    shiny.i18n::update_lang(input$selected_language, session)
+  })
+
+  mod_upload_server("upload")
+  mod_mapping_server("mapping")
+  mod_method_server("method")
+  mod_selection_server("selection")
+  mod_estimate_server("estimate")
+  mod_diagnostics_server("diagnostics")
+  mod_dashboard_server("dashboard")
+}
+
+shinyApp(ui, server)
