@@ -1,2 +1,8 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Byte-exact test fixtures: these exist specifically to test encoding/BOM
+# detection (see R/utils_parse.R and tests/testthat/test-parse.R) and must
+# never be touched by line-ending normalization.
+tests/testthat/fixtures/latin1.csv -text
+tests/testthat/fixtures/utf8_bom.csv -text

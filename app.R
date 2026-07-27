@@ -42,7 +42,10 @@ ui <- function(request) {
     ),
     nav_panel(title = i18n$t("Upload"), value = "upload", mod_upload_ui("upload", i18n)),
     nav_panel(title = i18n$t("Column mapping"), value = "mapping", mod_mapping_ui("mapping", i18n)),
-    nav_panel(title = i18n$t("Method"), value = "method", mod_method_ui("method", i18n)),
+    nav_panel(
+      title = i18n$t("Method"), value = "method",
+      tagList(mod_method_ui("method", i18n), mod_validate_ui("validate", i18n))
+    ),
     nav_panel(title = i18n$t("Auxiliary selection"), value = "selection", mod_selection_ui("selection", i18n)),
     nav_panel(title = i18n$t("Estimation"), value = "estimate", mod_estimate_ui("estimate", i18n)),
     nav_panel(title = i18n$t("Diagnostics and report"), value = "diagnostics", mod_diagnostics_ui("diagnostics", i18n)),
@@ -69,9 +72,14 @@ server <- function(input, output, session) {
     shiny.i18n::update_lang(input$selected_language, session)
   })
 
-  mod_upload_server("upload")
-  mod_mapping_server("mapping")
-  mod_method_server("method")
+  parsed <- mod_upload_server("upload", i18n)
+  mapping <- mod_mapping_server("mapping", i18n, parsed)
+  method <- mod_method_server("method", i18n, parsed, mapping)
+  # validated is the Phase 2 intake pipeline's end product: NULL until
+  # required roles are mapped, otherwise the full validate_data() result.
+  # Not yet consumed anywhere -- Phase 3 (estimation) is its first reader.
+  validated <- mod_validate_server("validate", i18n, parsed, mapping, method)
+
   mod_selection_server("selection")
   mod_estimate_server("estimate")
   mod_diagnostics_server("diagnostics")

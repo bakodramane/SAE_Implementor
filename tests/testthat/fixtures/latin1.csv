@@ -1,0 +1,21 @@
+domain_id,direct_est,direct_var,n,region
+D01,10500.00,501000.0,21,Île-de-France
+D02,11000.00,502000.0,22,Bretagne
+D03,11500.00,503000.0,23,Provence-Alpes-Côte d'Azur
+D04,12000.00,504000.0,24,Occitanie
+D05,12500.00,505000.0,25,Nouvelle-Aquitaine
+D06,13000.00,506000.0,26,Grand Est
+D07,13500.00,507000.0,27,Hauts-de-France
+D08,14000.00,508000.0,28,Normandie
+D09,14500.00,509000.0,29,Bourgogne-Franche-Comté
+D10,15000.00,510000.0,30,Centre-Val de Loire
+D11,15500.00,511000.0,31,Pays de la Loire
+D12,16000.00,512000.0,32,Auvergne-Rhône-Alpes
+D13,16500.00,513000.0,33,Corse
+D14,17000.00,514000.0,34,Guadeloupe
+D15,17500.00,515000.0,35,Martinique
+D16,18000.00,516000.0,36,Guyane
+D17,18500.00,517000.0,37,Réunion
+D18,19000.00,518000.0,38,Mayotte
+D19,19500.00,519000.0,39,Île-de-France
+D20,20000.00,520000.0,40,Bretagne
