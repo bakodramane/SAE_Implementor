@@ -1,0 +1,28 @@
+{
+  "languages": ["en", "fr"],
+  "translation": [
+    { "en": "SAE_Implementor", "fr": "SAE_Implementor" },
+    { "en": "Small area estimation, from CSV to report.", "fr": "Estimation sur petits domaines, du CSV au rapport." },
+    { "en": "Language", "fr": "Langue" },
+    { "en": "English", "fr": "Anglais" },
+    { "en": "French", "fr": "Français" },
+
+    { "en": "Upload", "fr": "Téléversement" },
+    { "en": "Column mapping", "fr": "Correspondance des colonnes" },
+    { "en": "Method", "fr": "Méthode" },
+    { "en": "Auxiliary selection", "fr": "Sélection des auxiliaires" },
+    { "en": "Estimation", "fr": "Estimation" },
+    { "en": "Diagnostics and report", "fr": "Diagnostics et rapport" },
+    { "en": "Dashboard", "fr": "Tableau de bord" },
+
+    { "en": "This module will let you upload your prepared CSV file, detect its encoding and delimiter, and preview the parsed data. Implemented in Phase 2.", "fr": "Ce module vous permettra de téléverser votre fichier CSV préparé, de détecter son encodage et son séparateur, et de prévisualiser les données analysées. Mis en œuvre en phase 2." },
+    { "en": "This module will let you assign column roles (domain identifier, direct estimate, sampling variance, sample size, auxiliaries) with sensible automatic guesses you can override. Implemented in Phase 2.", "fr": "Ce module vous permettra d'attribuer les rôles des colonnes (identifiant de domaine, estimation directe, variance d'échantillonnage, taille d'échantillon, auxiliaires) avec des suggestions automatiques que vous pourrez modifier. Mis en œuvre en phase 2." },
+    { "en": "This module will ask where your auxiliary variables come from — a complete census or register, or a sample survey — and reveal the auxiliary-variance pairing interface when needed. Implemented in Phase 2.", "fr": "Ce module vous demandera d'où proviennent vos variables auxiliaires — un recensement ou registre complet, ou une enquête par sondage — et affichera l'interface d'appariement des variances auxiliaires si nécessaire. Mis en œuvre en phase 2." },
+    { "en": "This module will run automatic auxiliary variable selection, with the full selection path recorded and inspectable, and force-include or force-exclude controls. Implemented in Phase 4.", "fr": "Ce module exécutera la sélection automatique des variables auxiliaires, avec le chemin de sélection complet enregistré et consultable, ainsi que des commandes d'inclusion ou d'exclusion forcée. Mis en œuvre en phase 4." },
+    { "en": "This module will fit the standard Fay–Herriot model or the measurement-error variant, with MSE, CV, and visible progress feedback. Implemented in Phase 3.", "fr": "Ce module ajustera le modèle de Fay–Herriot standard ou sa variante avec erreur de mesure, avec l'EQM, le CV et une indication visible de la progression. Mis en œuvre en phase 3." },
+    { "en": "This module will compute the full diagnostic suite and generate the bilingual Quarto report, exported to HTML and PDF. Implemented in Phase 5.", "fr": "Ce module calculera l'ensemble complet des diagnostics et générera le rapport Quarto bilingue, exporté en HTML et en PDF. Mis en œuvre en phase 5." },
+    { "en": "This module will provide the interactive quality-check dashboard: estimates table, scatter and CV comparisons, ranking stability, shrinkage plot, residual diagnostics, and the flagged-domains panel. Implemented in Phase 6.", "fr": "Ce module fournira le tableau de bord interactif de contrôle de la qualité : tableau des estimations, comparaisons de nuages de points et de CV, stabilité du classement, graphique de rétrécissement, diagnostics des résidus et panneau des domaines signalés. Mis en œuvre en phase 6." },
+
+    { "en": "Not yet implemented", "fr": "Pas encore mis en œuvre" }
+  ]
+}
