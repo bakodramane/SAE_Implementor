@@ -1,0 +1,474 @@
+# CLAUDE.md — SAE_Implementor
+
+**Project constitution and phased build plan. Read this file in full at the start of every session.**
+
+> **Note on file structure.** This document has two parts. **Part A** is the constitution — always in context. **Part B** is the phase plan. If context pressure becomes a problem after Phase 3, move Part B into `docs/PHASES.md` and replace it here with a pointer, plus a one-line status marker for the current phase.
+
+---
+
+# PART A — CONSTITUTION
+
+## A1. What this project is
+
+**SAE_Implementor** is an open-source application that takes a prepared CSV of area-level direct estimates and auxiliary variables, and produces small area estimates (SAE) with automatic auxiliary variable selection, a full diagnostic report, and an interactive quality-check dashboard.
+
+**Audience.** Statisticians in national statistical offices and ministries of agriculture in developing countries, many of whom are competent survey practitioners with limited R programming experience. The application must be usable by someone who has never written an R script.
+
+**Distribution.** Hosted by the FAO Statistics Division and used as the practical tool in in-country SAE training courses. It must therefore work in training rooms with poor or absent internet connectivity.
+
+**Languages.** English and French, switchable at runtime, covering the interface, all validation and error messages, the dashboard, and the exported report.
+
+### Design principles, in priority order
+
+1. **Never produce a silently wrong estimate.** Every failure mode gets an explicit, translated, actionable message. When the model is unreliable, say so loudly in the interface and in the report.
+2. **Teach while computing.** This is a training tool. Show the selection path, the diagnostics, and the reasoning, rather than only the final numbers.
+3. **Work offline.** Any feature that depends on live internet at run time is out of scope.
+4. **Reproducibility.** Every run must be reproducible from the uploaded CSV plus the exported settings file.
+
+---
+
+## A2. Hard environment constraints
+
+- **Local machine is Windows PowerShell.** No bash. No `gh` CLI. Chain commands with `;` or separate lines, never `&&`.
+- **GitHub PR operations are performed manually by the maintainer** through the web interface. Claude Code prepares branches and commits, and states clearly what the maintainer must do.
+- **Strict branch sequencing.** A branch for Phase *N* is cut from `main` only after Phase *N−1* has been merged into `main` and signed off. Out-of-sequence merges have previously broken production in a sibling project and cost a full diagnostic session. Do not begin a phase branch without confirming `main` contains the previous phase.
+- **No phase begins without explicit written sign-off from the maintainer.**
+
+---
+
+## A3. Architecture
+
+**Framework: R Shiny.** The required estimators exist only in R. `emdi::fh()` provides both the standard Fay–Herriot model and the measurement-error variant via `method = "me"`.
+
+**Distribution target: Shinylive (WebAssembly).** One static build serves both delivery modes:
+
+- **Online** — a folder of static files hosted on the FAO Statistics Division website. No Shiny Server, no Posit Connect, no server-side compute.
+- **Offline** — the same folder shipped as a downloadable zip with a small local static-server launcher. WebAssembly assets will not load over `file://`, so the launcher is mandatory; after first load the application runs with networking fully disabled.
+
+**The Phase 0 gate.** Shinylive can only load R packages precompiled to WebAssembly. `emdi` pulls in a spatial dependency chain (`spdep`, transitively `sf`, and beneath it GDAL, GEOS, and PROJ), which is the hardest class of dependency to compile to Wasm. Phase 0 resolves this before any application code is written. Three permitted outcomes:
+
+- **Track A — full `emdi` loads under Shinylive.** Use the standard toolkit.
+- **Track B — implement a lean estimation core.** The application needs only area-level FH and FH-ME. Implement those two estimators directly against Wasm-safe dependencies (`stats`, `nlme`, `MASS`) following the published algorithms. Smaller bundle, faster load, more code to test.
+- **Track C — Shinylive is not viable.** Fall back to server-hosted Shiny for the online mode plus a portable offline bundle. Requires maintainer sign-off before adoption, because it changes the FAO hosting requirement materially.
+
+Track B is a genuinely attractive outcome and should be costed even if Track A succeeds.
+
+---
+
+## A4. Data contract
+
+The application consumes **one prepared CSV at area level**. It does not perform unit-level modelling and does not ingest microdata.
+
+### Required columns
+
+| Role | Description | Notes |
+|---|---|---|
+| `domain_id` | Unique area identifier | Character or integer; must be unique |
+| `direct_est` | Direct survey estimate for the domain | Numeric |
+| `direct_var` | Sampling variance of the direct estimate | Numeric, strictly positive; accept variance or standard error, with an explicit user toggle |
+| `n_domain` | Achieved sample size in the domain | Optional but strongly recommended; drives shrinkage diagnostics |
+| auxiliary columns | One or more numeric auxiliaries | User-assigned |
+
+### Additional columns for the measurement-error mode
+
+For **each** auxiliary variable used in the ME model, a corresponding column giving the **sampling variance of that auxiliary**. The application must enforce a naming convention or an explicit pairing interface — never guess the pairing.
+
+### Out-of-sample domains
+
+Rows with a missing `direct_est` are treated as **out-of-sample domains**. Auxiliaries must be present for them. These domains receive synthetic predictions, and the report and dashboard must flag them distinctly at every point where estimates are displayed. This is the standard agricultural SAE situation, where a survey covers a subset of districts and the census covers all of them.
+
+### Validation rules (all must produce translated, specific messages)
+
+- Duplicate `domain_id`
+- Non-positive or missing `direct_var` for an in-sample domain
+- Non-numeric values in a column assigned a numeric role
+- Auxiliaries missing for out-of-sample domains
+- Perfect or near-perfect collinearity among selected auxiliaries
+- Fewer than roughly 15–20 in-sample domains, which is a warning about model stability rather than an error
+- In ME mode: an auxiliary selected without a paired variance column
+- Auxiliary variance columns that are negative, or implausibly large relative to the auxiliary's own variance across domains
+
+---
+
+## A5. Estimation specification
+
+### A5.1 Standard Fay–Herriot (auxiliaries measured without error)
+
+Use when auxiliaries come from a complete enumeration — a full population or agricultural census, or an administrative register — so that auxiliary values are treated as known constants.
+
+- Estimation by REML by default; expose ML and other variance estimators as advanced options.
+- MSE estimation and the derived CV must always be produced.
+- Handle the case of an estimated random-effect variance at or near zero explicitly; it means the model has collapsed to a synthetic regression estimator and the interface must say so.
+
+### A5.2 Fay–Herriot with measurement error (auxiliaries from a large survey)
+
+Use when auxiliaries are themselves estimates from a large sample survey or a sample-based agricultural census, and so carry their own sampling error. Ignoring that error attenuates the regression coefficients and understates the MSE.
+
+Implemented via `emdi::fh(method = "me")`, or the equivalent in the lean core under Track B.
+
+**Implementation detail carried over from prior verified work against the `emdi` API — reuse it rather than rediscovering it:**
+
+- The `Ci` array must be built with dimension order **`(p+1) × (p+1) × m`**, where `p` is the number of auxiliaries and `m` the number of domains.
+- The intercept requires **explicit padding at position `[1, 1, i]`**.
+- Off-diagonal entries are **zeros populated by construction**, not left as `NA`.
+
+Getting this wrong produces estimates that run without error and are quietly incorrect, which is the exact failure mode principle 1 forbids.
+
+### A5.3 The user-facing choice
+
+The user selects between the two modes through a single clear question, phrased in survey-practitioner language rather than statistical jargon, along the lines of: *Where do your auxiliary variables come from? A complete census or administrative register (values known exactly) / A sample survey or sample-based census (values are themselves estimates)*. Selecting the second option reveals the auxiliary-variance pairing interface.
+
+### A5.4 Out of scope for v1
+
+Unit-level models, spatial FH (SEBLUP), robust FH, M-quantile, and semi-parametric extensions. Structure the estimation module so that adding a method later requires registering it, not rewriting the pipeline.
+
+---
+
+## A6. Automatic auxiliary variable selection
+
+### Requirements
+
+- Default criterion: **conditional AIC** for FH models, with AIC, BIC, adjusted R², and the KIC family available as alternatives.
+- Search strategy: stepwise (forward, backward, and both) for larger candidate sets, with exhaustive best-subset search offered when the candidate count is small enough to make it tractable.
+- **The full selection path must be recorded and displayed** — every candidate model considered, its criterion value, and the variable added or removed at each step. This is a training tool and the selection must be inspectable, not a black box.
+- The user may **force-include** or **force-exclude** specific auxiliaries. Force-included variables are never dropped by the search.
+- Guard against selecting more auxiliaries than the domain count can support. Enforce a configurable ceiling and warn well before it is reached.
+
+### Selection under measurement error
+
+Variable selection in the ME model is materially subtler than in the standard model, because a strong auxiliary measured with large error can perform worse than a weaker auxiliary measured precisely. Requirements:
+
+- Run selection **within** the ME model rather than selecting on the standard model and then switching.
+- Display, for each candidate auxiliary, the ratio of its mean sampling variance to its between-domain variance — the practical signal-to-noise measure that determines whether it is worth including.
+- Where a variable is selected under one mode and rejected under the other, surface that contrast explicitly. It is one of the most instructive things a trainee can see.
+
+---
+
+## A7. Diagnostic report
+
+Generated by Quarto, exported to **HTML and PDF**, fully bilingual, self-contained, and reproducible from the input CSV plus the exported settings file.
+
+### Contents
+
+1. **Run metadata** — file name, row and domain counts, mode selected, date, application version, and a hash of the input file.
+2. **Data summary** — in-sample and out-of-sample domain counts, achieved sample sizes, distribution of direct estimates and their CVs.
+3. **Selection path** — the full table of candidate models with criterion values, and the final model with justification.
+4. **Model output** — coefficients with standard errors and significance, estimated random-effect variance, and the share of variance explained.
+5. **Model diagnostics** — normality of standardised realised residuals and random effects (QQ plots, Shapiro–Wilk), residuals against fitted values, and Cook's distance or an equivalent influence measure to identify domains driving the fit.
+6. **Bias diagnostic** — the standard SAE check: regress direct estimates on model estimates, and test whether the slope differs from 1 and the intercept from 0. Present the scatter alongside the 45-degree line.
+7. **Efficiency diagnostic** — CV of the model estimates against CV of the direct estimates, per domain and in aggregate; the RRMSE comparison; and the percentage reduction in CV achieved.
+8. **Shrinkage behaviour** — model estimates against direct estimates by domain sample size, showing that small domains shrink more towards the model prediction. This is the single most useful teaching plot in the report.
+9. **Quality classification** — every domain classified against configurable CV thresholds. Suggested defaults, presented as adjustable rather than authoritative: **CV ≤ 20 percent** publishable, **20–33 percent** publish with caution, **> 33 percent** not recommended for publication.
+10. **Warnings and limitations** — every warning raised during the run, restated in plain language, plus a standing note that out-of-sample estimates rest entirely on the model.
+
+### Non-negotiable
+
+If the bias diagnostic fails or the efficiency gain over direct estimation is negligible, the report must **open** with that finding rather than bury it.
+
+---
+
+## A8. Quality-check dashboard
+
+Built with `bslib`. Interactive, offline-capable, and covering the same evidence as the report in an explorable form.
+
+### Required views
+
+- **Estimates table** — domain, direct estimate, model estimate, MSE, CV, quality class, and in-sample or out-of-sample flag. Sortable, filterable, and exportable to CSV.
+- **Direct against model scatter** — with the 45-degree line, point size by sample size, and hover identifying the domain.
+- **CV comparison** — direct CV against model CV per domain, with the improvement region shaded.
+- **Ranking stability** — how domain rankings change between direct and model estimates. Policy users rank areas, so this matters more than it first appears.
+- **Shrinkage plot** — as described in A7.8.
+- **Residual diagnostics** — QQ and residual plots, with outlying domains clickable and identifiable.
+- **Flagged domains panel** — an automatically populated list of domains that are out-of-sample, exceed the CV threshold, are high-influence, or show a large divergence between direct and model estimates, each with a plain-language explanation of why it was flagged.
+- **Optional map** — a choropleth of estimates and CVs, conditional on the user supplying a boundary file. **Optional, and gated behind Phase 0's outcome**, since mapping is precisely where the heavy spatial dependencies live. If Track B is adopted, either use a lightweight rendering path or defer mapping to a later version.
+
+---
+
+## A9. Localisation
+
+- `shiny.i18n` with a single translation JSON as the source of truth.
+- Coverage extends to interface labels, tooltips, help text, **validation and error messages**, dashboard axis labels and legends, report headings and narrative text, and exported column names.
+- The language toggle is visible at all times and switches without losing application state.
+- **No hard-coded user-facing strings anywhere in the codebase.** A CI check must fail the build on any bare string literal in a UI position.
+- French is a first-class language, reviewed by a French-speaking statistician before release, and not a machine translation of the English.
+
+---
+
+## A10. Repository structure
+
+```
+SAE_Implementor/
+├── CLAUDE.md
+├── README.md
+├── LICENSE
+├── app.R
+├── R/
+│   ├── mod_upload.R
+│   ├── mod_mapping.R          # column-role assignment
+│   ├── mod_validate.R
+│   ├── mod_method.R           # census vs survey auxiliary choice
+│   ├── mod_selection.R
+│   ├── mod_estimate.R
+│   ├── mod_diagnostics.R
+│   ├── mod_dashboard.R
+│   ├── mod_report.R
+│   ├── fct_fh.R               # standard FH
+│   ├── fct_fh_me.R            # FH with measurement error
+│   ├── fct_selection.R
+│   ├── fct_diagnostics.R
+│   └── utils_validate.R
+├── inst/
+│   ├── i18n/translations.json
+│   ├── report/report_template.qmd
+│   └── extdata/               # bundled example datasets
+├── tests/
+│   ├── testthat/
+│   └── shinytest2/
+├── docs/
+│   ├── PHASES.md              # if Part B is split out
+│   ├── METHODS.md             # methodological notes and references
+│   └── USER-GUIDE-EN.md / USER-GUIDE-FR.md
+├── deploy/
+│   ├── export_shinylive.R
+│   └── offline_launcher/
+└── .github/workflows/
+```
+
+---
+
+## A11. Testing standards
+
+- **Unit tests (`testthat`)** for every function in `R/fct_*.R` and `R/utils_*.R`. Estimation functions must be tested against **known published results** — reproduce a worked example from the literature or from `emdi`'s own documentation and assert agreement to a stated tolerance.
+- **A dedicated FH-ME correctness test** asserting the `Ci` array structure specified in A5.2: dimensions, intercept padding position, and off-diagonal zeros.
+- **A degenerate-case suite**: zero random-effect variance, a single auxiliary, all domains out-of-sample, one in-sample domain, perfectly collinear auxiliaries, and extreme sampling variances.
+- **End-to-end tests (`shinytest2`)** covering at minimum: upload through to report export in standard mode; the same in ME mode; the language toggle mid-session; and rejection of a malformed CSV with the correct translated message.
+- **Every phase must leave the test suite green.** No phase is signed off with failing or skipped tests.
+- CI runs `R CMD check`-equivalent linting, the test suite, and the hard-coded-string check.
+
+---
+
+## A12. Conventions
+
+- **UK English throughout**, with the Oxford comma, in code comments, documentation, commit messages, and the English interface.
+- Commit messages: `[Phase N] concise imperative description`.
+- Every function documented with roxygen-style comments.
+- No hard-coded file paths, no hard-coded thresholds — thresholds live in a single configuration object.
+- Reactivity kept explicit and modular; each Shiny module owns its own namespace and returns a reactive.
+
+---
+
+# PART B — PHASE PLAN
+
+Each phase below gives a **session opener** to paste into Claude Code, the **scope**, and the **acceptance criteria**. After each phase the maintainer pastes a review report, and no subsequent phase begins without a sign-off decision.
+
+---
+
+## Phase 0 — WebAssembly feasibility spike
+
+**Session opener:**
+> Read CLAUDE.md. Execute Phase 0 only. Determine whether the estimation dependency chain can run under Shinylive, and recommend Track A, B, or C with evidence. Write no application code.
+
+**Scope**
+- Build a minimal Shiny application that loads the estimation dependencies and fits both a standard FH and an FH-ME model on a tiny built-in dataset.
+- Export it with `shinylive::export()` and load it in a browser.
+- Record precisely which packages resolve to Wasm binaries and which fail, and why.
+- Measure the exported bundle size and cold-load time — both matter directly for the offline use case.
+- If `emdi` fails, prototype the Track B lean core sufficiently to confirm feasibility and estimate the effort.
+- Test the offline path: serve the exported folder locally, then disable networking and confirm the application still runs.
+
+**Acceptance criteria**
+- A written recommendation of Track A, B, or C, with the evidence behind it.
+- A dependency table: package, Wasm availability, and fallback if unavailable.
+- Bundle size and cold-load time figures.
+- Confirmed offline operation, or a documented reason it failed.
+- **No application code committed.**
+
+---
+
+## Phase 1 — Scaffolding and localisation skeleton
+
+**Session opener:**
+> Read CLAUDE.md. Phase 0 concluded Track [A/B/C]. Execute Phase 1 only: repository scaffolding, module skeletons, the i18n framework, and CI.
+
+**Scope**
+- Full directory structure per A10.
+- `bslib` application shell with the navigation skeleton for every planned view.
+- `shiny.i18n` wired up with the language toggle working end to end on placeholder content.
+- CI workflow: lint, test, and the hard-coded-string check.
+- README with the project purpose, and installation instructions for both online and offline use.
+
+**Acceptance criteria**
+- The application launches and every navigation target renders a placeholder.
+- The language toggle switches all visible strings and preserves state.
+- CI passes on a clean branch.
+- The hard-coded-string check demonstrably fails when a bare literal is introduced, and passes when it is removed.
+
+---
+
+## Phase 2 — Data intake, column mapping, and validation
+
+**Session opener:**
+> Read CLAUDE.md. Execute Phase 2 only: CSV upload, column-role assignment, and the full validation suite per section A4.
+
+**Scope**
+- CSV upload with encoding and delimiter detection, and a preview of the parsed file.
+- Column-role assignment interface, with sensible automatic guesses that the user can override.
+- The variance-or-standard-error toggle for `direct_var`.
+- The census-versus-survey auxiliary mode selector per A5.3, revealing the auxiliary-variance pairing interface in ME mode.
+- Every validation rule in A4, each with a specific translated message.
+- Out-of-sample domain detection and reporting back to the user.
+
+**Acceptance criteria**
+- Every validation rule has a unit test with a fixture that triggers it.
+- Every message exists in both English and French.
+- A valid file produces a clean validated data object; an invalid file produces a specific message and blocks progression.
+- Out-of-sample domains are correctly detected and counted.
+
+---
+
+## Phase 3 — Estimation core
+
+**Session opener:**
+> Read CLAUDE.md. Execute Phase 3 only: the standard FH and FH-ME estimators, per section A5, with tests against published results.
+
+**Scope**
+- `fct_fh.R` and `fct_fh_me.R` implementing both estimators, with MSE and CV.
+- Correct handling of out-of-sample domains, of a zero or near-zero random-effect variance, and of estimation failure to converge.
+- A registry pattern so that further methods can be added without rewriting the pipeline.
+- Progress feedback in the interface — WebAssembly execution is slower than native R, and a silent freeze is unacceptable.
+
+**Acceptance criteria**
+- Both estimators reproduce a published worked example to a stated tolerance.
+- The FH-ME `Ci` structure test from A11 passes.
+- The entire degenerate-case suite passes.
+- Every failure mode produces a translated message rather than a raw R error.
+
+---
+
+## Phase 4 — Automatic auxiliary selection
+
+**Session opener:**
+> Read CLAUDE.md. Execute Phase 4 only: automatic auxiliary variable selection per section A6, including the visible selection path.
+
+**Scope**
+- Selection criteria and search strategies per A6.
+- Force-include and force-exclude controls.
+- The selection path recorded as a structured object and rendered as an inspectable table.
+- Selection running within the ME model when ME mode is active.
+- The signal-to-noise display for each candidate auxiliary in ME mode.
+- The auxiliary-count ceiling and its warning.
+
+**Acceptance criteria**
+- Selection returns the known-correct model on a constructed dataset with a planted true model.
+- The selection path is complete and matches the criterion values recomputed independently.
+- Force-include and force-exclude are respected in every search strategy.
+- Selection under ME mode demonstrably differs from selection under standard mode on a fixture designed to expose the difference.
+
+---
+
+## Phase 5 — Diagnostics and report
+
+**Session opener:**
+> Read CLAUDE.md. Execute Phase 5 only: the diagnostic computations and the bilingual Quarto report per section A7.
+
+**Scope**
+- All diagnostic computations in `fct_diagnostics.R`, independent of any rendering.
+- The Quarto template, bilingual, exporting to HTML and PDF.
+- The quality classification against configurable thresholds.
+- The settings export enabling reproduction of a run.
+- The rule that a failed bias diagnostic or negligible efficiency gain leads the report.
+
+**Acceptance criteria**
+- Every diagnostic in A7 is computed and tested.
+- The report renders in both languages and both formats without manual intervention.
+- The report is self-contained and opens correctly on a machine with no internet.
+- A fixture with a deliberately poor model produces a report that leads with the failure.
+
+---
+
+## Phase 6 — Quality-check dashboard
+
+**Session opener:**
+> Read CLAUDE.md. Execute Phase 6 only: the interactive dashboard per section A8.
+
+**Scope**
+- Every required view in A8.
+- The flagged-domains panel with plain-language explanations.
+- CSV export of the estimates table.
+- The optional map, subject to the Phase 0 outcome.
+
+**Acceptance criteria**
+- Every view renders correctly for standard mode, ME mode, and datasets containing out-of-sample domains.
+- All axis labels, legends, and tooltips are localised.
+- The flagged-domains panel correctly identifies planted problem domains in a test fixture.
+- Interaction remains responsive on a dataset of at least 200 domains under WebAssembly.
+
+---
+
+## Phase 7 — Test data and training materials
+
+**Session opener:**
+> Read CLAUDE.md. Execute Phase 7 only: bundled example datasets and the bilingual user guide.
+
+**Scope**
+- At least three bundled example datasets, documented and reproducible: a clean census-auxiliary case; a survey-auxiliary case with auxiliary variances and out-of-sample domains; and a deliberately problematic case where diagnostics fail, for teaching purposes.
+- A codebook for each.
+- Bilingual user guide covering data preparation, running the application, and interpreting the diagnostics.
+- A short training-exercise sheet suitable for course use.
+
+**Acceptance criteria**
+- Each dataset loads and runs to a complete report without manual fixes.
+- The problematic dataset demonstrably triggers the diagnostic warnings it was built to trigger.
+- The user guide exists and is complete in both languages.
+
+---
+
+## Phase 8 — Packaging and deployment
+
+**Session opener:**
+> Read CLAUDE.md. Execute Phase 8 only: Shinylive export, the offline bundle, and the FAO hosting package.
+
+**Scope**
+- `deploy/export_shinylive.R` producing the static build reproducibly.
+- The offline launcher: a zip containing the static build plus a local static-server launcher and plain-language instructions, in both languages, for Windows at minimum.
+- A GitHub Actions workflow building and publishing the static site.
+- A handover note for the FAO web team specifying exactly what to host and any server configuration required.
+- A full offline acceptance test on a machine with networking disabled.
+
+**Acceptance criteria**
+- The offline zip runs end to end — upload, estimate, dashboard, and report export — on a machine with no internet connection.
+- The static build deploys and runs from a plain static host.
+- Cold-load time is documented and acceptable for the target environment.
+- Version tagged, release notes published.
+
+---
+
+## Review report template
+
+The maintainer pastes this after each phase; Claude Code responds with a sign-off decision.
+
+```
+PHASE N REVIEW
+Branch:
+Merged to main: yes / no
+Tests: passing / failing (detail)
+CI: passing / failing
+Acceptance criteria met: list each, met / not met
+Deviations from CLAUDE.md:
+Open issues:
+Notes:
+```
+
+Sign-off responses are limited to: **PROCEED**, **PROCEED WITH CONDITIONS** (conditions stated explicitly), or **DO NOT PROCEED** (remediation stated explicitly).
+
+---
+
+## References
+
+- Fay, R. E. and Herriot, R. A. (1979). Estimates of income for small places: an application of James–Stein procedures to census data. *JASA* 74, 269–277.
+- Rao, J. N. K. and Molina, I. (2015). *Small Area Estimation*, 2nd edition. Wiley.
+- Ybarra, L. M. R. and Lohr, S. L. (2008). Small area estimation when auxiliary information is measured with error. *Biometrika* 95(4), 919–931.
+- Torabi, M., Datta, G. S. and Rao, J. N. K. (2009). Empirical Bayes estimation of small area means under a nested error linear regression model with measurement errors in the covariates. *Scandinavian Journal of Statistics* 36, 355–369.
+- Arima, S., Datta, G. S. and Liseo, B. (2015). Bayesian estimators for small area models when auxiliary information is measured with error. *Scandinavian Journal of Statistics* 42, 518–529.
+- Kreutzmann, A.-K. et al. The R package `emdi` for estimating and mapping regionally disaggregated indicators. *Journal of Statistical Software*.
+- FAO / Global Strategy (2015). *Spatial Disaggregation and Small-Area Estimation Methods for Agricultural Surveys: Solutions and Perspectives*. Technical Report Series.
