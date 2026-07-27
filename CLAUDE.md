@@ -242,6 +242,7 @@ SAE_Implementor/
 - **A dedicated FH-ME correctness test** asserting the `Ci` array structure specified in A5.2: dimensions, intercept padding position, and off-diagonal zeros.
 - **A degenerate-case suite**: zero random-effect variance, a single auxiliary, all domains out-of-sample, one in-sample domain, perfectly collinear auxiliaries, and extreme sampling variances.
 - **End-to-end tests (`shinytest2`)** covering at minimum: upload through to report export in standard mode; the same in ME mode; the language toggle mid-session; and rejection of a malformed CSV with the correct translated message.
+- **End-to-end tests must run against a freshly started application process, not a long-lived development server left running across changes.** Phase 1 found a real per-session defect — shared mutable state in an R6 object masking a translation initialisation-order bug — that was invisible against a long-running dev server and only surfaced against a genuinely fresh process. "Passes against my dev server" is not sufficient evidence that a feature works; only a fresh-process shinytest2 run is. Where a bug's visibility depends on process lifetime, treat the fresh-process result as authoritative.
 - **Every phase must leave the test suite green.** No phase is signed off with failing or skipped tests.
 - CI runs `R CMD check`-equivalent linting, the test suite, and the hard-coded-string check.
 
