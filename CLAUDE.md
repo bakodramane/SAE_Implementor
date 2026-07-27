@@ -45,13 +45,13 @@
 - **Online** — a folder of static files hosted on the FAO Statistics Division website. No Shiny Server, no Posit Connect, no server-side compute.
 - **Offline** — the same folder shipped as a downloadable zip with a small local static-server launcher. WebAssembly assets will not load over `file://`, so the launcher is mandatory; after first load the application runs with networking fully disabled.
 
-**The Phase 0 gate.** Shinylive can only load R packages precompiled to WebAssembly. `emdi` pulls in a spatial dependency chain (`spdep`, transitively `sf`, and beneath it GDAL, GEOS, and PROJ), which is the hardest class of dependency to compile to Wasm. Phase 0 resolves this before any application code is written. Three permitted outcomes:
+**The Phase 0 gate — resolved.** Phase 0 confirmed Track A: `emdi` 2.2.3 and its full spatial dependency chain (`spdep` 1.4-2, `sf` 1.1-0, `s2`, `units`, `wk`, `classInt`, with GDAL/GEOS/PROJ statically linked into the Wasm binaries) resolve correctly via the r-wasm repository and run under Shinylive. Both the standard FH and FH-ME estimators were verified in-browser with coefficients bit-identical to native R, and full offline operation was confirmed with the local server stopped entirely. Evidence: `docs/phase-0/`. Tracks B and C are retained below as documented fallbacks — Track B is costed at roughly 3–4 sessions — but are not the active path.
 
-- **Track A — full `emdi` loads under Shinylive.** Use the standard toolkit.
-- **Track B — implement a lean estimation core.** The application needs only area-level FH and FH-ME. Implement those two estimators directly against Wasm-safe dependencies (`stats`, `nlme`, `MASS`) following the published algorithms. Smaller bundle, faster load, more code to test.
-- **Track C — Shinylive is not viable.** Fall back to server-hosted Shiny for the online mode plus a portable offline bundle. Requires maintainer sign-off before adoption, because it changes the FAO hosting requirement materially.
+- **Track A — full `emdi` loads under Shinylive.** Use the standard toolkit. **Adopted.**
+- **Track B — implement a lean estimation core.** The application needs only area-level FH and FH-ME. Implement those two estimators directly against Wasm-safe dependencies (`stats`, `nlme`, `MASS`) following the published algorithms. Smaller bundle, faster load, more code to test. Documented fallback; not adopted.
+- **Track C — Shinylive is not viable.** Fall back to server-hosted Shiny for the online mode plus a portable offline bundle. Requires maintainer sign-off before adoption, because it changes the FAO hosting requirement materially. Not adopted.
 
-Track B is a genuinely attractive outcome and should be costed even if Track A succeeds.
+**Distribution implication.** The exported bundle is 153 MB (≈65 MB webR runtime, ≈88 MB across 88 Wasm package binaries), with a cold load of roughly 30 seconds and a warm load of roughly 15 seconds, both measured served locally. The app is genuinely offline once present on a machine, but a 153 MB download is itself a burden in the low-connectivity settings this project targets. Phase 8 must treat physical-media distribution (USB) as the default path for training deployments, with the FAO website download positioned as the connectivity-permitting alternative rather than the primary one. See the updated Phase 8 scope below.
 
 ---
 
@@ -335,13 +335,14 @@ Each phase below gives a **session opener** to paste into Claude Code, the **sco
 - `fct_fh.R` and `fct_fh_me.R` implementing both estimators, with MSE and CV.
 - Correct handling of out-of-sample domains, of a zero or near-zero random-effect variance, and of estimation failure to converge.
 - A registry pattern so that further methods can be added without rewriting the pipeline.
-- Progress feedback in the interface — WebAssembly execution is slower than native R, and a silent freeze is unacceptable.
+- Progress feedback in the interface is mandatory, not discretionary. Phase 0 measured cold-load and estimation cycles in the 15–30 second range under WebAssembly. Any estimation or selection step with no visible progress indicator for more than two or three seconds is a Phase 3 defect, not a polish item.
 
 **Acceptance criteria**
 - Both estimators reproduce a published worked example to a stated tolerance.
 - The FH-ME `Ci` structure test from A11 passes.
 - The entire degenerate-case suite passes.
 - Every failure mode produces a translated message rather than a raw R error.
+- No user-facing operation runs for more than three seconds without a visible progress indicator.
 
 ---
 
@@ -431,6 +432,7 @@ Each phase below gives a **session opener** to paste into Claude Code, the **sco
 **Scope**
 - `deploy/export_shinylive.R` producing the static build reproducibly.
 - The offline launcher: a zip containing the static build plus a local static-server launcher and plain-language instructions, in both languages, for Windows at minimum.
+- Distribution strategy reflecting the Phase 0 bundle-size finding (153 MB). The offline package must be designed for USB / physical-media handout at training events as the default path, not only as a website download. Document a simple duplication workflow for a training coordinator preparing multiple USB drives ahead of a course. The FAO website download remains available for participants with adequate connectivity, but is not assumed to be the primary distribution channel.
 - A GitHub Actions workflow building and publishing the static site.
 - A handover note for the FAO web team specifying exactly what to host and any server configuration required.
 - A full offline acceptance test on a machine with networking disabled.
@@ -439,6 +441,7 @@ Each phase below gives a **session opener** to paste into Claude Code, the **sco
 - The offline zip runs end to end — upload, estimate, dashboard, and report export — on a machine with no internet connection.
 - The static build deploys and runs from a plain static host.
 - Cold-load time is documented and acceptable for the target environment.
+- A documented, tested procedure for preparing offline training media from the exported build, independent of the website.
 - Version tagged, release notes published.
 
 ---
