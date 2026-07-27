@@ -4,8 +4,6 @@
     { "en": "SAE_Implementor", "fr": "SAE_Implementor" },
     { "en": "Small area estimation, from CSV to report.", "fr": "Estimation sur petits domaines, du CSV au rapport." },
     { "en": "Language", "fr": "Langue" },
-    { "en": "English", "fr": "Anglais" },
-    { "en": "French", "fr": "Français" },
 
     { "en": "Upload", "fr": "Téléversement" },
     { "en": "Column mapping", "fr": "Correspondance des colonnes" },
@@ -15,14 +13,46 @@
     { "en": "Diagnostics and report", "fr": "Diagnostics et rapport" },
     { "en": "Dashboard", "fr": "Tableau de bord" },
 
-    { "en": "This module will let you upload your prepared CSV file, detect its encoding and delimiter, and preview the parsed data. Implemented in Phase 2.", "fr": "Ce module vous permettra de téléverser votre fichier CSV préparé, de détecter son encodage et son séparateur, et de prévisualiser les données analysées. Mis en œuvre en phase 2." },
-    { "en": "This module will let you assign column roles (domain identifier, direct estimate, sampling variance, sample size, auxiliaries) with sensible automatic guesses you can override. Implemented in Phase 2.", "fr": "Ce module vous permettra d'attribuer les rôles des colonnes (identifiant de domaine, estimation directe, variance d'échantillonnage, taille d'échantillon, auxiliaires) avec des suggestions automatiques que vous pourrez modifier. Mis en œuvre en phase 2." },
-    { "en": "This module will ask where your auxiliary variables come from — a complete census or register, or a sample survey — and reveal the auxiliary-variance pairing interface when needed. Implemented in Phase 2.", "fr": "Ce module vous demandera d'où proviennent vos variables auxiliaires — un recensement ou registre complet, ou une enquête par sondage — et affichera l'interface d'appariement des variances auxiliaires si nécessaire. Mis en œuvre en phase 2." },
     { "en": "This module will run automatic auxiliary variable selection, with the full selection path recorded and inspectable, and force-include or force-exclude controls. Implemented in Phase 4.", "fr": "Ce module exécutera la sélection automatique des variables auxiliaires, avec le chemin de sélection complet enregistré et consultable, ainsi que des commandes d'inclusion ou d'exclusion forcée. Mis en œuvre en phase 4." },
     { "en": "This module will fit the standard Fay–Herriot model or the measurement-error variant, with MSE, CV, and visible progress feedback. Implemented in Phase 3.", "fr": "Ce module ajustera le modèle de Fay–Herriot standard ou sa variante avec erreur de mesure, avec l'EQM, le CV et une indication visible de la progression. Mis en œuvre en phase 3." },
     { "en": "This module will compute the full diagnostic suite and generate the bilingual Quarto report, exported to HTML and PDF. Implemented in Phase 5.", "fr": "Ce module calculera l'ensemble complet des diagnostics et générera le rapport Quarto bilingue, exporté en HTML et en PDF. Mis en œuvre en phase 5." },
     { "en": "This module will provide the interactive quality-check dashboard: estimates table, scatter and CV comparisons, ranking stability, shrinkage plot, residual diagnostics, and the flagged-domains panel. Implemented in Phase 6.", "fr": "Ce module fournira le tableau de bord interactif de contrôle de la qualité : tableau des estimations, comparaisons de nuages de points et de CV, stabilité du classement, graphique de rétrécissement, diagnostics des résidus et panneau des domaines signalés. Mis en œuvre en phase 6." },
 
-    { "en": "Not yet implemented", "fr": "Pas encore mis en œuvre" }
+    { "en": "Choose your prepared CSV file", "fr": "Choisissez votre fichier CSV préparé" },
+    { "en": "Parsed %d row(s) and %d column(s). Detected encoding: %s. Detected delimiter: \"%s\".", "fr": "%d ligne(s) et %d colonne(s) analysées. Encodage détecté : %s. Séparateur détecté : \"%s\"." },
+    { "en": "We could not confidently determine the column delimiter for this file. Check that it uses a comma, semicolon, or tab consistently, with the same number of fields on every row.", "fr": "Nous n'avons pas pu déterminer avec certitude le séparateur de colonnes de ce fichier. Vérifiez qu'il utilise une virgule, un point-virgule ou une tabulation de manière cohérente, avec le même nombre de champs sur chaque ligne." },
+    { "en": "The file parsed into a single column using delimiter \"%s\". This usually means the delimiter was detected incorrectly, or the file is not a valid CSV. Check the file and try again.", "fr": "Le fichier a été analysé en une seule colonne avec le séparateur \"%s\". Cela signifie généralement que le séparateur a été mal détecté, ou que le fichier n'est pas un CSV valide. Vérifiez le fichier et réessayez." },
+
+    { "en": "Domain identifier", "fr": "Identifiant de domaine" },
+    { "en": "Direct estimate", "fr": "Estimation directe" },
+    { "en": "Sampling variance or standard error", "fr": "Variance d'échantillonnage ou erreur type" },
+    { "en": "Does that column hold a variance or a standard error?", "fr": "Cette colonne contient-elle une variance ou une erreur type ?" },
+    { "en": "Variance", "fr": "Variance" },
+    { "en": "Standard error (will be squared automatically)", "fr": "Erreur type (sera mise au carré automatiquement)" },
+    { "en": "Sample size per domain (optional)", "fr": "Taille de l'échantillon par domaine (facultatif)" },
+    { "en": "Auxiliary variables", "fr": "Variables auxiliaires" },
+
+    { "en": "Where do your auxiliary variables come from?", "fr": "D'où proviennent vos variables auxiliaires ?" },
+    { "en": "A complete census or administrative register (values known exactly)", "fr": "Un recensement complet ou un registre administratif (valeurs connues avec exactitude)" },
+    { "en": "A sample survey or sample-based census (values are themselves estimates)", "fr": "Une enquête par sondage ou un recensement par échantillonnage (les valeurs sont elles-mêmes des estimations)" },
+    { "en": "Assign the column giving each auxiliary's own sampling variance. This is never guessed silently -- confirm or change each one.", "fr": "Attribuez la colonne donnant la variance d'échantillonnage propre à chaque auxiliaire. Elle n'est jamais devinée silencieusement -- confirmez ou modifiez chacune." },
+    { "en": "Sampling-variance column for \"%s\"", "fr": "Colonne de variance d'échantillonnage pour \"%s\"" },
+
+    { "en": "%d error(s) found. Fix these before proceeding:", "fr": "%d erreur(s) trouvée(s). Corrigez-les avant de continuer :" },
+    { "en": "%d warning(s):", "fr": "%d avertissement(s) :" },
+    { "en": "Validated: %d in-sample domain(s), %d out-of-sample domain(s).", "fr": "Validé : %d domaine(s) dans l'échantillon, %d domaine(s) hors échantillon." },
+    { "en": "Upload a CSV file and complete the column mapping to see validation results here.", "fr": "Téléversez un fichier CSV et complétez la correspondance des colonnes pour voir les résultats de validation ici." },
+    { "en": "Fix the upload error above before continuing.", "fr": "Corrigez l'erreur de téléversement ci-dessus avant de continuer." },
+    { "en": "Complete the column mapping (domain identifier, direct estimate, and sampling variance) to run validation.", "fr": "Complétez la correspondance des colonnes (identifiant de domaine, estimation directe et variance d'échantillonnage) pour exécuter la validation." },
+
+    { "en": "Duplicate domain identifier(s) found: %s. Each domain_id must be unique.", "fr": "Identifiant(s) de domaine en double trouvé(s) : %s. Chaque domain_id doit être unique." },
+    { "en": "The sampling variance (or standard error) is missing or not strictly positive for %d in-sample domain(s): %s.", "fr": "La variance d'échantillonnage (ou l'erreur type) est manquante ou n'est pas strictement positive pour %d domaine(s) dans l'échantillon : %s." },
+    { "en": "Column \"%s\" was assigned a numeric role but contains %d non-numeric value(s), for example: %s.", "fr": "La colonne \"%s\" s'est vu attribuer un rôle numérique mais contient %d valeur(s) non numérique(s), par exemple : %s." },
+    { "en": "Auxiliary \"%s\" is missing values for %d out-of-sample domain(s): %s. Auxiliaries must be present for every domain, including those without a direct estimate.", "fr": "L'auxiliaire \"%s\" comporte des valeurs manquantes pour %d domaine(s) hors échantillon : %s. Les auxiliaires doivent être présents pour chaque domaine, y compris ceux sans estimation directe." },
+    { "en": "Auxiliaries \"%s\" and \"%s\" are perfectly or near-perfectly collinear (correlation = %.3f). Remove one before proceeding.", "fr": "Les auxiliaires \"%s\" et \"%s\" sont parfaitement ou quasi parfaitement colinéaires (corrélation = %.3f). Retirez-en un avant de continuer." },
+    { "en": "Only %d in-sample domain(s) were found. Small area estimates become unstable with fewer than about %d-%d domains; treat results with caution.", "fr": "Seulement %d domaine(s) dans l'échantillon ont été trouvés. Les estimations sur petits domaines deviennent instables avec moins d'environ %d à %d domaines ; interprétez les résultats avec prudence." },
+    { "en": "Auxiliary \"%s\" is used in survey (measurement-error) mode but has no paired sampling-variance column assigned. Assign one before proceeding.", "fr": "L'auxiliaire \"%s\" est utilisé en mode enquête (erreur de mesure) mais aucune colonne de variance d'échantillonnage appariée ne lui est attribuée. Attribuez-en une avant de continuer." },
+    { "en": "Column \"%s\" contains %d negative sampling-variance value(s) for auxiliary \"%s\"; sampling variances cannot be negative.", "fr": "La colonne \"%s\" contient %d valeur(s) de variance d'échantillonnage négative(s) pour l'auxiliaire \"%s\" ; les variances d'échantillonnage ne peuvent pas être négatives." },
+    { "en": "The average sampling variance in column \"%s\" (%.3g) is implausibly large relative to auxiliary \"%s\"'s own variance across domains (%.3g) -- it is %.0f%% of the auxiliary's total variance. Check the column mapping.", "fr": "La variance d'échantillonnage moyenne de la colonne \"%s\" (%.3g) est invraisemblablement élevée par rapport à la propre variance de l'auxiliaire \"%s\" entre les domaines (%.3g) -- elle représente %.0f%% de la variance totale de l'auxiliaire. Vérifiez la correspondance des colonnes." }
   ]
 }

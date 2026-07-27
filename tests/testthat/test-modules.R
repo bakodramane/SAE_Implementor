@@ -1,9 +1,10 @@
-# Structural smoke tests for the Phase 1 module scaffolding: every module's
-# UI function must build without error and return renderable UI, and every
-# module's server function must run without error inside a moduleServer
-# context. This does not test behaviour (there is none yet) -- it proves the
-# scaffolding is wired correctly, matching the Phase 1 acceptance criterion
-# that every navigation target renders.
+# Structural smoke tests for the module scaffolding: every module's UI
+# function must build without error and return renderable UI. Server-level
+# smoke tests below cover only the modules that remain Phase 1 stubs
+# (selection, estimate, diagnostics, dashboard, report); mod_upload,
+# mod_mapping, mod_method, and mod_validate now have real reactive
+# behaviour and are tested in test-intake-modules.R instead, where their
+# actual (id, i18n, ...) signatures can be exercised properly.
 
 i18n <- shiny.i18n::Translator$new(
   translation_json_path = testthat::test_path("..", "..", "inst", "i18n", "translations.json")
@@ -30,14 +31,15 @@ test_that("mod_validate_ui and mod_report_ui return renderable UI", {
   expect_true(inherits(mod_report_ui("report", i18n), c("shiny.tag", "shiny.tag.list")))
 })
 
-test_that("every nav module's server function runs without error", {
-  for (mod in nav_modules) {
+stub_server_modules <- c("selection", "estimate", "diagnostics", "dashboard")
+
+test_that("still-stub nav modules' server functions run without error", {
+  for (mod in stub_server_modules) {
     server_fn <- get(paste0("mod_", mod, "_server"))
     expect_no_error(shiny::testServer(server_fn, {}))
   }
 })
 
-test_that("mod_validate_server and mod_report_server run without error", {
-  expect_no_error(shiny::testServer(mod_validate_server, {}))
+test_that("mod_report_server runs without error", {
   expect_no_error(shiny::testServer(mod_report_server, {}))
 })

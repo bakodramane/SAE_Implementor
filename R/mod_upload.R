@@ -1,8 +1,9 @@
 #' Upload module UI
 #'
-#' Renders the CSV upload view. Scaffolding only in Phase 1; real upload,
-#' encoding/delimiter detection, and preview arrive in Phase 2 (see
-#' CLAUDE.md Part B, Phase 2).
+#' Renders the CSV upload view: a file input, a status line reporting the
+#' detected encoding and delimiter (or a translated, actionable error if
+#' parsing failed -- see [parse_csv()]), and a preview of the parsed data.
+#' See CLAUDE.md Part B, Phase 2, and section A4.
 #'
 #' @param id Character. Module namespace id.
 #' @param i18n A `shiny.i18n::Translator` providing `t()` for translated text.
@@ -14,7 +15,9 @@ mod_upload_ui <- function(id, i18n) {
     bslib::card(
       bslib::card_header(i18n$t("Upload")),
       bslib::card_body(
-        shiny::p(i18n$t("This module will let you upload your prepared CSV file, detect its encoding and delimiter, and preview the parsed data. Implemented in Phase 2."))
+        shiny::fileInput(ns("file"), i18n$t("Choose your prepared CSV file"), accept = c(".csv", ".txt")),
+        shiny::uiOutput(ns("status")),
+        shiny::tableOutput(ns("preview"))
       )
     )
   )
@@ -23,9 +26,47 @@ mod_upload_ui <- function(id, i18n) {
 #' Upload module server
 #'
 #' @param id Character. Module namespace id.
-#' @return None. Phase 2 will return a reactive holding the parsed data.
-mod_upload_server <- function(id) {
+#' @return A reactive returning `NULL` before a file is chosen, otherwise the
+#'   list returned by [parse_csv()] (`ok`, and either `data`/`encoding`/
+#'   `delimiter` or `key`/`params`).
+mod_upload_server <- function(id, i18n) {
   shiny::moduleServer(id, function(input, output, session) {
-    # Phase 2: CSV upload, encoding/delimiter detection, preview.
+    parsed <- shiny::reactive({
+      # Deliberately not shiny::req(input$file): req() would raise a
+      # SILENT stop that propagates into every downstream reactive that
+      # calls parsed() (mod_validate's "ready" check in particular),
+      # leaving them equally silently stalled with no way to distinguish
+      # "no file yet" from "still computing". An explicit NULL is a value
+      # downstream code can actually branch on.
+      if (is.null(input$file)) {
+        return(NULL)
+      }
+      parse_csv(input$file$datapath)
+    })
+
+    output$status <- shiny::renderUI({
+      p <- parsed()
+      shiny::req(p)
+      if (isTRUE(p$ok)) {
+        shiny::div(
+          class = "text-success",
+          sprintf(
+            i18n$t("Parsed %d row(s) and %d column(s). Detected encoding: %s. Detected delimiter: \"%s\"."),
+            nrow(p$data), ncol(p$data), p$encoding, p$delimiter
+          )
+        )
+      } else {
+        shiny::div(class = "text-danger", format_issue(i18n, p))
+      }
+    })
+
+    output$preview <- shiny::renderTable({
+      p <- parsed()
+      shiny::req(p)
+      shiny::req(isTRUE(p$ok))
+      utils::head(p$data, 10)
+    })
+
+    parsed
   })
 }

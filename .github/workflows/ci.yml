@@ -32,6 +32,9 @@ jobs:
       - name: Hard-coded UI string check (CLAUDE.md section A9)
         run: Rscript tools/check_hardcoded_strings.R
 
+      - name: Translation coverage check (CLAUDE.md section A9)
+        run: Rscript tools/check_translation_coverage.R
+
       - name: Lint
         run: |
           lints <- lintr::lint_dir(".", relative_path = TRUE)
