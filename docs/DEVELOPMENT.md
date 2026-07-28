@@ -224,3 +224,72 @@ Fixed two ways, deliberately not just the minimal patch:
    calling a new package (`DT`, `plotly`, `quarto`, ... per the later-phase
    plan in `CLAUDE.md` Part B) will get a clear, immediate, named failure
    here instead of a repeat of this incident.
+
+## `emdi::fh()`'s `model$fitted` is the regression prediction; `model$real_residuals` is not what its name suggests
+
+Building Phase 4's selection criterion, the first attempt computed RSS from
+`direct_est - model_est` (the uniform result's EBLUP). Empirically this
+collapsed selection to the empty model on a planted-true-model fixture with
+two genuinely predictive auxiliaries: whenever `sigmau2` is large relative to
+`vardir`, the EBLUP shrinks so little towards the regression prediction that
+it sits close to the direct estimate almost regardless of which auxiliaries
+are fitted, so the criterion barely moves between candidates (see the new
+CLAUDE.md section A6 note this finding produced).
+
+The fix needed `emdi`'s own **regression** fitted value (`X %*% beta`,
+without the random-effect term), not the EBLUP. Two things were verified by
+direct comparison against a by-hand `X %*% coefficients` computation, not
+assumed from the field names:
+
+- `fit$model$fitted` **is** exactly the regression fitted value, restricted
+  to in-sample domains, in both the standard and ME model.
+- `fit$model$real_residuals`, despite its name, is **not** `direct - fitted`
+  -- it did not match either the regression residual or the EBLUP residual
+  in a direct numeric comparison, and was not investigated further since
+  `fitted` already gave a verified, working answer. Do not use it as a
+  residual source without first establishing what it actually is.
+
+`R/fct_selection.R`'s `residual_based_criterion()` reconstructs
+`direct - fit$model$fitted` from `fit$framework$combined_data` (filtered to
+non-`NA` response rows, which matches `fitted`'s own row order -- also
+verified directly, including with out-of-sample domains present) rather than
+relying on either uniform-result field.
+
+## A reactive documented to return `NULL` must actually return `NULL`, not use `req()`
+
+`mod_validate_server`'s `validated` reactive was documented as "returning
+`NULL` until the upload and mapping are complete enough to validate," but was
+implemented as `shiny::reactive({ shiny::req(ready()); ... })`. `req()`
+failure is a **silent stop** (class `shiny.silent.error`), not a `NULL`
+return -- and that silent stop propagates through every reactive that calls
+`validated()`, including ones (like `mod_selection_server`'s and
+`mod_estimate_server`'s own `ready()`) that never call `req()` themselves and
+have explicit `is.null()` guards. The visible symptom was not an error: it
+was `output$controls` in both `mod_selection.R` and `mod_estimate.R`
+rendering completely blank before any file was uploaded, with no red error
+box, because Shiny deliberately renders nothing for a `shiny.silent.error`.
+
+This was invisible to every prior test because -- per the Phase 2 idle-state
+lesson in CLAUDE.md section A11 -- no existing shinytest2 test had ever
+navigated to the Estimation tab (or, before this phase, the Selection tab)
+*before* uploading a file; every test uploaded a fixture first. It surfaced
+only when Phase 4's own idle-state test did the same check the Phase 2
+lesson already prescribes, one tab later than anyone had tried it. Fixed by
+replacing `req(ready())` with an explicit `if (!ready()) return(NULL)`,
+matching the function's own documented contract. Any reactive documented to
+return `NULL` on an incomplete state must do exactly that -- `req()` is for
+halting a reactive chain the caller does not need to distinguish from "still
+running," never a substitute for an explicit, documented `NULL` case a
+caller is expected to check for.
+
+## `.claude/launch.json` is checked in deliberately, not ignored
+
+Added in Phase 4 so `preview_start` can launch the Shiny app for in-browser
+verification (`Rscript -e "shiny::runApp('.', port=8901, ...)"`). It is
+tooling configuration, not application code, so it is correctly absent from
+the `CLAUDE.md` section A10 repository listing -- but it is genuinely useful
+across sessions and contains nothing sensitive, so it is tracked in git like
+any other project file rather than added to a `.gitignore` (this repository
+has none). If `.claude/` ever starts holding session-specific or generated
+state, that would be the moment to introduce a `.gitignore` scoped to just
+those paths, not to remove `launch.json`.
