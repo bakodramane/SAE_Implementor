@@ -28,7 +28,12 @@ mod_upload_ui <- function(id, i18n) {
 #' @param id Character. Module namespace id.
 #' @return A reactive returning `NULL` before a file is chosen, otherwise the
 #'   list returned by [parse_csv()] (`ok`, and either `data`/`encoding`/
-#'   `delimiter` or `key`/`params`).
+#'   `delimiter` or `key`/`params`), plus `file_name` (the original
+#'   uploaded file name) and `file_hash` (an MD5 digest of its contents,
+#'   via base R's `tools::md5sum()` -- adequate for the run-metadata
+#'   reproducibility check in CLAUDE.md section A7, which needs only to
+#'   confirm the same input file was used, not any cryptographic
+#'   property, so it introduces no new dependency).
 mod_upload_server <- function(id, i18n) {
   shiny::moduleServer(id, function(input, output, session) {
     parsed <- shiny::reactive({
@@ -41,7 +46,10 @@ mod_upload_server <- function(id, i18n) {
       if (is.null(input$file)) {
         return(NULL)
       }
-      parse_csv(input$file$datapath)
+      result <- parse_csv(input$file$datapath)
+      result$file_name <- input$file$name
+      result$file_hash <- unname(tools::md5sum(input$file$datapath))
+      result
     })
 
     output$status <- shiny::renderUI({
