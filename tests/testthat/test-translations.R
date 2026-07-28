@@ -22,8 +22,13 @@ test_that("every translation entry has non-empty en and fr text", {
 })
 
 test_that("no translation key is duplicated", {
-  # shiny.i18n uses the "en" column as the lookup key (row name); a
-  # duplicate silently shadows an earlier entry with no warning.
+  # shiny.i18n uses the "en" column as the lookup key (row name). Verified
+  # directly during Phase 5 development (not merely inferred from the
+  # column-to-rowname conversion): a duplicate does not silently shadow an
+  # earlier entry -- it makes shiny.i18n::Translator$new() throw
+  # "duplicate 'row.names' are not allowed" and fail outright, which is at
+  # least loud, but this test catches it long before that constructor
+  # call, with a message that actually names the problem.
   expect_equal(anyDuplicated(data$translation$en), 0L)
 })
 

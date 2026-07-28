@@ -1,0 +1,49 @@
+/* Print stylesheet driving the report's PDF export (CLAUDE.md section A7).
+ *
+ * The report has no Pandoc/Quarto/LaTeX rendering path available at
+ * runtime (see A7's own note on why) -- PDF export is instead the
+ * browser's own native print-to-PDF, triggered against this stylesheet.
+ * R/fct_report.R embeds this file's contents inline inside a `@media
+ * print { ... }` block, so the exported HTML stays a single
+ * self-contained file with no external stylesheet reference.
+ */
+
+body {
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  color: #000;
+  max-width: none;
+  padding: 0;
+}
+
+/* One section per page where practical, so a section is never split
+   awkwardly across a page boundary mid-table or mid-plot. */
+.report-section {
+  page-break-inside: avoid;
+  margin-bottom: 1.5rem;
+}
+
+.verdict-fail,
+.verdict-pass {
+  page-break-inside: avoid;
+  page-break-after: always;
+}
+
+table {
+  page-break-inside: avoid;
+}
+
+.report-plot svg {
+  max-width: 100%;
+  page-break-inside: avoid;
+}
+
+/* Screen-only chrome (none currently rendered by fct_report.R, kept as a
+   defensive rule in case a future phase adds print/download buttons
+   directly into the report body rather than the surrounding Shiny UI). */
+.no-print {
+  display: none !important;
+}
+
+a[href]::after {
+  content: "";
+}

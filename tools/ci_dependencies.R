@@ -9,6 +9,6 @@
 #' gap was invisible locally because emdi was already installed there from
 #' earlier work.
 ci_declared_packages <- c(
-  "shiny", "bslib", "shiny.i18n", "jsonlite", "emdi",
+  "shiny", "bslib", "shiny.i18n", "jsonlite", "emdi", "svglite",
   "testthat", "shinytest2", "lintr"
 )

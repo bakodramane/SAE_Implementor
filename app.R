@@ -9,6 +9,11 @@ for (module_file in list.files("R", pattern = "\\.R$", full.names = TRUE)) {
 i18n <- Translator$new(translation_json_path = "inst/i18n/translations.json")
 i18n$set_translation_language("en")
 
+# Read once here, at the same startup point as i18n's own translation
+# file, and threaded through to mod_report_server -- see that module's
+# own documentation for why it does not read this path itself.
+report_print_css <- paste(readLines("inst/report/print.css"), collapse = "\n")
+
 # The language picker shows each language's own endonym ("English",
 # "Français") regardless of the currently selected UI language, per
 # standard practice for language switchers -- a reader who cannot read the
@@ -89,7 +94,12 @@ server <- function(input, output, session) {
   # fit_fh_me() result. Not yet consumed anywhere -- Phase 5 (diagnostics)
   # is its first reader.
   estimated <- mod_estimate_server("estimate", i18n, validated, selected)
-  mod_diagnostics_server("diagnostics")
+  # diagnosed is the Phase 5 diagnostics core's end product: NULL until
+  # estimation has converged, otherwise run_diagnostics()'s result.
+  # mod_diagnostics_server also mounts mod_report_server, which consumes
+  # this reactive to build the exportable HTML report and settings JSON.
+  # Not yet consumed elsewhere -- Phase 6 (dashboard) is its next reader.
+  diagnosed <- mod_diagnostics_server("diagnostics", i18n, parsed, validated, estimated, selected, report_print_css)
   mod_dashboard_server("dashboard")
 }
 

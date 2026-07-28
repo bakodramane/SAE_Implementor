@@ -293,3 +293,36 @@ any other project file rather than added to a `.gitignore` (this repository
 has none). If `.claude/` ever starts holding session-specific or generated
 state, that would be the moment to introduce a `.gitignore` scoped to just
 those paths, not to remove `launch.json`.
+
+## `grDevices::svg()` renders visibly corrupted text; use `svglite` instead
+
+The report (`R/fct_report.R`) embeds plots as inline SVG so it can stay a
+single self-contained file with no external image references (see
+`CLAUDE.md` section A7's note on why there is no Pandoc/Quarto rendering
+path at all). The first attempt used `grDevices::svg()` -- part of base R,
+needing no new dependency. Rendered in a real browser, every plot's title
+and axis labels came out as visibly overlapping, unreadable character
+soup (confirmed by direct visual inspection, not merely inferred from the
+markup). Passing an explicit `family` argument changed nothing.
+
+The cause: `grDevices::svg()` is Cairo-backed and encodes text as
+`<use xlink:href="#glyph-N-M">` references into a `<defs>` glyph-outline
+table, with each glyph's x-position computed once at render time --
+inspecting the markup directly showed 75 such `<use>` elements and only 1
+real `<text>` element for one plot. Something about how those positions
+get interpreted on re-render (the exact mechanism was not chased further,
+since a clean fix existed) breaks in a browser.
+
+Fixed by rendering through `svglite::svglite()` instead -- a small,
+focused, actively-maintained CRAN package built specifically for portable
+web SVG output. The same plot came out as 12 real `<text>` elements
+containing the literal label strings, confirmed correct both by
+inspecting the markup and by rendering it in a browser. `svglite` is
+declared in `tools/ci_dependencies.R`, not left to work only because it
+happened to already be installed locally (it was, transitively, via
+another package) -- the Phase 3 `emdi` lesson applies here exactly the
+same way it did to `htmltools` being considered and then correctly
+*not* added (see `R/fct_report.R`'s own note: everything else in the
+report is built with `shiny::`-prefixed tag functions already covered by
+the declared `shiny` dependency, so `svglite` is the only genuinely new
+package this phase introduces).

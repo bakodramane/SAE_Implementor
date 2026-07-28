@@ -36,8 +36,8 @@ test_that("language toggle switches UI text and preserves navigation state", {
   expect_true(grepl("Correspondance des colonnes", nav_text, fixed = TRUE))
 
   body_text <- app$get_text("body")
-  expect_true(grepl("Ce module calculera l'ensemble complet des diagnostics", body_text, fixed = TRUE))
-  expect_false(grepl("This module will compute the full diagnostic suite", body_text, fixed = TRUE))
+  expect_true(grepl("Terminez l'estimation avant de consulter les diagnostics", body_text, fixed = TRUE))
+  expect_false(grepl("Complete estimation before viewing diagnostics", body_text, fixed = TRUE))
 
   # Switching back to English restores the English text, still on the same tab.
   app$set_inputs(selected_language = "en")
