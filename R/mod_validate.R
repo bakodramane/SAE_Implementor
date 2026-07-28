@@ -40,7 +40,7 @@ mod_validate_server <- function(id, i18n, parsed, mapping, method) {
     })
 
     validated <- shiny::reactive({
-      shiny::req(ready())
+      if (!ready()) return(NULL)
       m <- mapping()
       md <- method()
       validate_data(

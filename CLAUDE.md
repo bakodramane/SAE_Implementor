@@ -233,9 +233,11 @@ SAE_Implementor/
 ├── deploy/
 │   ├── export_shinylive.R
 │   └── offline_launcher/
-├── tools/                      # CI guardrail scripts (Phase 1/2)
+├── tools/                      # CI guardrail scripts (Phase 1/2/3)
 │   ├── check_hardcoded_strings.R
-│   └── check_translation_coverage.R
+│   ├── check_translation_coverage.R
+│   ├── ci_dependencies.R       # single declared-package list, used by CI and by the check below
+│   └── check_declared_dependencies.R
 └── .github/workflows/
 ```
 

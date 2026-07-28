@@ -35,16 +35,35 @@ mod_estimate_ui <- function(id, i18n) {
 #' @param id Character. Module namespace id.
 #' @param i18n A `shiny.i18n::Translator`.
 #' @param validated Reactive as returned by [mod_validate_server()].
+#' @param selection Optional reactive as returned by
+#'   [mod_selection_server()]. When it holds a converged selection result,
+#'   estimation runs on `selection()$primary$auxiliaries` (the actively
+#'   selected subset) rather than every originally mapped auxiliary; if
+#'   selection has not been run yet (or its last run failed), estimation
+#'   falls back to `validated()$roles$auxiliaries` unchanged, so this
+#'   module remains fully usable on its own, exactly as in Phase 3.
 #' @return A reactive returning `NULL` until an estimation has been run,
 #'   otherwise the uniform result list documented at
 #'   [build_estimation_result()] / [build_estimation_error()].
-mod_estimate_server <- function(id, i18n, validated) {
+mod_estimate_server <- function(id, i18n, validated, selection = NULL) {
   shiny::moduleServer(id, function(input, output, session) {
     ns <- session$ns
 
     ready <- shiny::reactive({
       v <- validated()
       !is.null(v) && isTRUE(v$valid)
+    })
+
+    # The subset of auxiliaries estimation actually runs on: the Phase 4
+    # selection's chosen subset when one is available and converged,
+    # otherwise every auxiliary the user mapped in Phase 2 (Phase 3's
+    # original behaviour, preserved so estimation never requires
+    # selection to have been run first).
+    active_auxiliaries <- shiny::reactive({
+      v <- validated()
+      if (is.null(v)) return(character(0))
+      sel <- if (is.null(selection)) NULL else selection()
+      if (!is.null(sel) && isTRUE(sel$primary$converged)) sel$primary$auxiliaries else v$roles$auxiliaries
     })
 
     output$controls <- shiny::renderUI({
@@ -56,6 +75,14 @@ mod_estimate_server <- function(id, i18n, validated) {
       }
       v <- validated()
       shiny::tagList(
+        shiny::div(
+          class = "text-muted small",
+          if (length(active_auxiliaries()) == 0) {
+            i18n$t("Estimation will run an intercept-only model (no auxiliaries).")
+          } else {
+            sprintf(i18n$t("Estimation will use auxiliaries: %s."), paste(active_auxiliaries(), collapse = ", "))
+          }
+        ),
         if (identical(v$aux_mode, "census")) {
           shiny::selectInput(
             ns("variance_method"), i18n$t("Variance-estimation method (advanced)"),
@@ -72,6 +99,7 @@ mod_estimate_server <- function(id, i18n, validated) {
     shiny::observeEvent(input$run, {
       v <- validated()
       shiny::req(v, isTRUE(v$valid))
+      v <- subset_validated(v, active_auxiliaries())
 
       method_key <- if (identical(v$aux_mode, "survey")) "fh_me" else "fh_standard"
       method <- get_estimation_method(method_key)
