@@ -212,6 +212,7 @@ SAE_Implementor/
 │   ├── mod_diagnostics.R
 │   ├── mod_dashboard.R
 │   ├── mod_report.R
+│   ├── fct_estimate.R         # estimation method registry (Phase 3, A5.4)
 │   ├── fct_fh.R               # standard FH
 │   ├── fct_fh_me.R            # FH with measurement error
 │   ├── fct_selection.R

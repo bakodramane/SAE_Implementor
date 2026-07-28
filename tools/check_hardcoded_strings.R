@@ -60,6 +60,23 @@ check_expr <- function(e, file, line) {
   if (!is.call(e)) return(invisible())
 
   fn <- e[[1]]
+
+  # A function-DEFINITION expression (e.g. a callback passed inline to
+  # withCallingHandlers()) is itself a call whose head is the symbol
+  # `function`, and as.list()'s second element is the formals -- a
+  # pairlist, not a plain argument list. A formal with no default (the
+  # common case: function(w) ...) is internally a special "argument is
+  # missing" placeholder, and merely extracting/testing it the way a
+  # normal call's arguments are walked below throws "argument ... is
+  # missing, with no default" from deep inside R's own promise handling,
+  # not from anything in this script's logic. Recurse into the body only;
+  # formal parameter names are never UI text.
+  if (is.symbol(fn) && identical(as.character(fn), "function")) {
+    body <- e[[3]]
+    if (is.call(body)) check_expr(body, file, line)
+    return(invisible())
+  }
+
   fname <- call_name(fn)
   exempt <- is_i18n_call(fn) || (!is.na(fname) && fname %in% exempt_calls)
 
@@ -68,10 +85,25 @@ check_expr <- function(e, file, line) {
   if (is.null(arg_names)) arg_names <- rep("", length(args))
 
   for (i in seq_along(args)) {
-    a <- args[[i]]
-    aname <- arg_names[i]
+    # A blank argument slot (e.g. the row position in x[, cols]) is
+    # represented internally as R's special "missing argument" value;
+    # merely testing it with is.character()/is.call() throws "argument
+    # ... is missing, with no default" from deep inside R's own promise
+    # handling, not from anything in this script's logic. Skip any
+    # argument that isn't safe to even look at, rather than crash.
+    ok <- tryCatch(
+      {
+        a <- args[[i]]
+        aname <- arg_names[i]
+        is_char <- is.character(a) && length(a) == 1 && nzchar(trimws(a))
+        is_call_arg <- is.call(a)
+        TRUE
+      },
+      error = function(err) FALSE
+    )
+    if (!ok) next
 
-    if (is.character(a) && length(a) == 1 && nzchar(trimws(a))) {
+    if (is_char) {
       if (!exempt && !(aname %in% non_ui_args)) {
         flagged <- (aname == "" && !is.na(fname) && fname %in% ui_tag_functions) ||
           (aname %in% ui_text_args)
@@ -82,7 +114,7 @@ check_expr <- function(e, file, line) {
           )
         }
       }
-    } else if (is.call(a)) {
+    } else if (is_call_arg) {
       check_expr(a, file, line)
     }
   }

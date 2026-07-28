@@ -14,7 +14,6 @@
     { "en": "Dashboard", "fr": "Tableau de bord" },
 
     { "en": "This module will run automatic auxiliary variable selection, with the full selection path recorded and inspectable, and force-include or force-exclude controls. Implemented in Phase 4.", "fr": "Ce module exécutera la sélection automatique des variables auxiliaires, avec le chemin de sélection complet enregistré et consultable, ainsi que des commandes d'inclusion ou d'exclusion forcée. Mis en œuvre en phase 4." },
-    { "en": "This module will fit the standard Fay–Herriot model or the measurement-error variant, with MSE, CV, and visible progress feedback. Implemented in Phase 3.", "fr": "Ce module ajustera le modèle de Fay–Herriot standard ou sa variante avec erreur de mesure, avec l'EQM, le CV et une indication visible de la progression. Mis en œuvre en phase 3." },
     { "en": "This module will compute the full diagnostic suite and generate the bilingual Quarto report, exported to HTML and PDF. Implemented in Phase 5.", "fr": "Ce module calculera l'ensemble complet des diagnostics et générera le rapport Quarto bilingue, exporté en HTML et en PDF. Mis en œuvre en phase 5." },
     { "en": "This module will provide the interactive quality-check dashboard: estimates table, scatter and CV comparisons, ranking stability, shrinkage plot, residual diagnostics, and the flagged-domains panel. Implemented in Phase 6.", "fr": "Ce module fournira le tableau de bord interactif de contrôle de la qualité : tableau des estimations, comparaisons de nuages de points et de CV, stabilité du classement, graphique de rétrécissement, diagnostics des résidus et panneau des domaines signalés. Mis en œuvre en phase 6." },
 
@@ -53,6 +52,37 @@
     { "en": "Only %d in-sample domain(s) were found. Small area estimates become unstable with fewer than about %d-%d domains; treat results with caution.", "fr": "Seulement %d domaine(s) dans l'échantillon ont été trouvés. Les estimations sur petits domaines deviennent instables avec moins d'environ %d à %d domaines ; interprétez les résultats avec prudence." },
     { "en": "Auxiliary \"%s\" is used in survey (measurement-error) mode but has no paired sampling-variance column assigned. Assign one before proceeding.", "fr": "L'auxiliaire \"%s\" est utilisé en mode enquête (erreur de mesure) mais aucune colonne de variance d'échantillonnage appariée ne lui est attribuée. Attribuez-en une avant de continuer." },
     { "en": "Column \"%s\" contains %d negative sampling-variance value(s) for auxiliary \"%s\"; sampling variances cannot be negative.", "fr": "La colonne \"%s\" contient %d valeur(s) de variance d'échantillonnage négative(s) pour l'auxiliaire \"%s\" ; les variances d'échantillonnage ne peuvent pas être négatives." },
-    { "en": "The average sampling variance in column \"%s\" (%.3g) is implausibly large relative to auxiliary \"%s\"'s own variance across domains (%.3g) -- it is %.0f%% of the auxiliary's total variance. Check the column mapping.", "fr": "La variance d'échantillonnage moyenne de la colonne \"%s\" (%.3g) est invraisemblablement élevée par rapport à la propre variance de l'auxiliaire \"%s\" entre les domaines (%.3g) -- elle représente %.0f%% de la variance totale de l'auxiliaire. Vérifiez la correspondance des colonnes." }
+    { "en": "The average sampling variance in column \"%s\" (%.3g) is implausibly large relative to auxiliary \"%s\"'s own variance across domains (%.3g) -- it is %.0f%% of the auxiliary's total variance. Check the column mapping.", "fr": "La variance d'échantillonnage moyenne de la colonne \"%s\" (%.3g) est invraisemblablement élevée par rapport à la propre variance de l'auxiliaire \"%s\" entre les domaines (%.3g) -- elle représente %.0f%% de la variance totale de l'auxiliaire. Vérifiez la correspondance des colonnes." },
+
+    { "en": "Standard Fay-Herriot (census/register auxiliaries)", "fr": "Fay-Herriot standard (auxiliaires de recensement/registre)" },
+    { "en": "Fay-Herriot with measurement error (survey auxiliaries)", "fr": "Fay-Herriot avec erreur de mesure (auxiliaires d'enquête)" },
+
+    { "en": "Complete intake and validation (Upload, Column mapping, Method) before running estimation.", "fr": "Terminez la saisie et la validation (Téléversement, Correspondance des colonnes, Méthode) avant d'exécuter l'estimation." },
+    { "en": "Variance-estimation method (advanced)", "fr": "Méthode d'estimation de la variance (avancé)" },
+    { "en": "Run estimation", "fr": "Exécuter l'estimation" },
+    { "en": "Fitting the model...", "fr": "Ajustement du modèle..." },
+    { "en": "Domain %d of %d", "fr": "Domaine %d sur %d" },
+    { "en": "No estimation has been run yet.", "fr": "Aucune estimation n'a encore été exécutée." },
+    { "en": "Method: %s. Random-effect variance (sigma-u-squared): %.4g. %d in-sample domain(s), %d out-of-sample domain(s).", "fr": "Méthode : %s. Variance de l'effet aléatoire (sigma-u-carré) : %.4g. %d domaine(s) dans l'échantillon, %d domaine(s) hors échantillon." },
+    { "en": "Estimated coefficients", "fr": "Coefficients estimés" },
+    { "en": "Term", "fr": "Terme" },
+    { "en": "Estimate", "fr": "Estimation" },
+    { "en": "Std. error", "fr": "Erreur type" },
+    { "en": "t value", "fr": "valeur t" },
+    { "en": "p value", "fr": "valeur p" },
+    { "en": "Domain", "fr": "Domaine" },
+    { "en": "Direct MSE", "fr": "EQM directe" },
+    { "en": "Direct CV", "fr": "CV direct" },
+    { "en": "Model estimate", "fr": "Estimation du modèle" },
+    { "en": "Model MSE", "fr": "EQM du modèle" },
+    { "en": "Model CV", "fr": "CV du modèle" },
+    { "en": "Out-of-sample", "fr": "Hors échantillon" },
+
+    { "en": "\"%s\" is not a supported variance-estimation method for the standard model.", "fr": "\"%s\" n'est pas une méthode d'estimation de la variance prise en charge pour le modèle standard." },
+    { "en": "The standard Fay-Herriot model did not converge for this data and these settings. This can happen with too few domains, near-perfect collinearity among auxiliaries, or extreme sampling variances. Try a different variance-estimation method, remove a highly correlated auxiliary, or check the data for these issues.", "fr": "Le modèle de Fay-Herriot standard n'a pas convergé pour ces données et ces paramètres. Cela peut se produire avec trop peu de domaines, une colinéarité quasi parfaite entre les auxiliaires, ou des variances d'échantillonnage extrêmes. Essayez une autre méthode d'estimation de la variance, retirez un auxiliaire fortement corrélé, ou vérifiez les données pour ces problèmes." },
+    { "en": "The estimated between-domain variance is at or near zero (%.4g, versus an average sampling variance of %.4g). The model has collapsed to a synthetic regression estimator: domain-specific direct estimates contribute almost nothing, and every domain shrinks almost entirely to the regression prediction. Interpret the results with this in mind.", "fr": "La variance estimée entre domaines est nulle ou quasi nulle (%.4g, contre une variance d'échantillonnage moyenne de %.4g). Le modèle s'est réduit à un estimateur de régression synthétique : les estimations directes propres à chaque domaine ne contribuent presque plus, et chaque domaine se rapproche presque entièrement de la prédiction de régression. Interprétez les résultats en tenant compte de ceci." },
+    { "en": "Auxiliary \"%s\" has no paired sampling-variance column assigned; the measurement-error model cannot be fitted.", "fr": "L'auxiliaire \"%s\" n'a pas de colonne de variance d'échantillonnage appariée ; le modèle avec erreur de mesure ne peut pas être ajusté." },
+    { "en": "The sampling-variance column \"%s\" is missing a value for %d domain(s), including out-of-sample domains. In measurement-error mode, every domain -- including those without a direct estimate -- needs its auxiliary's sampling variance; it cannot be guessed.", "fr": "La colonne de variance d'échantillonnage \"%s\" comporte une valeur manquante pour %d domaine(s), y compris des domaines hors échantillon. En mode erreur de mesure, chaque domaine -- y compris ceux sans estimation directe -- a besoin de la variance d'échantillonnage de son auxiliaire ; elle ne peut pas être devinée." },
+    { "en": "The measurement-error Fay-Herriot model did not converge for this data and these settings. This can happen with too few domains, near-perfect collinearity among auxiliaries, or extreme sampling variances. Remove a highly correlated auxiliary, or check the data for these issues.", "fr": "Le modèle de Fay-Herriot avec erreur de mesure n'a pas convergé pour ces données et ces paramètres. Cela peut se produire avec trop peu de domaines, une colinéarité quasi parfaite entre les auxiliaires, ou des variances d'échantillonnage extrêmes. Retirez un auxiliaire fortement corrélé, ou vérifiez les données pour ces problèmes." }
   ]
 }
