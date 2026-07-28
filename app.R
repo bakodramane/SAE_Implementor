@@ -79,12 +79,16 @@ server <- function(input, output, session) {
   # required roles are mapped, otherwise the full validate_data() result.
   validated <- mod_validate_server("validate", i18n, parsed, mapping, method)
 
-  mod_selection_server("selection")
+  # selected is the Phase 4 selection core's end product: NULL until the
+  # user runs selection, otherwise select_auxiliaries_with_contrast()'s
+  # result (primary/contrast/divergence). mod_estimate_server falls back
+  # to every mapped auxiliary when this is NULL or unconverged.
+  selected <- mod_selection_server("selection", i18n, validated)
   # estimated is the Phase 3 estimation core's end product: NULL until the
   # user runs estimation, otherwise the uniform fit_fh_standard()/
   # fit_fh_me() result. Not yet consumed anywhere -- Phase 5 (diagnostics)
   # is its first reader.
-  estimated <- mod_estimate_server("estimate", i18n, validated)
+  estimated <- mod_estimate_server("estimate", i18n, validated, selected)
   mod_diagnostics_server("diagnostics")
   mod_dashboard_server("dashboard")
 }

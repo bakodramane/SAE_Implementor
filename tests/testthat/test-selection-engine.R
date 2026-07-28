@@ -1,0 +1,339 @@
+# Correctness tests for R/fct_selection.R (CLAUDE.md section A6).
+#
+# "The selection ran" means the search loop executed and returned a model
+# without crashing. "The selection is honest" means the criterion was
+# computed correctly and identically for every candidate, and -- critically
+# in ME mode -- that each candidate was actually refit and scored as an ME
+# model rather than ranked once under the standard model and switched. The
+# test that most directly indicates dishonest ME selection is
+# "select_auxiliaries_with_contrast picks the precise auxiliary under ME
+# mode and the noisy one under standard mode" below: read its fixture's
+# construction, not just its assertion -- it is engineered so the two modes
+# are FORCED to disagree, not merely allowed to.
+
+# ---- Planted-true-model fixture: x_true1 and x_true2 are the real signal,
+# x_noise is pure noise. Every search strategy must recover exactly
+# {x_true1, x_true2}. Parameters (seed, coefficients, variances) verified
+# empirically during Phase 4 development to produce this recovery cleanly
+# under every one of the four strategies; not tuned to any one algorithm.
+mk_planted_model_fixture <- function() {
+  set.seed(42)
+  m <- 40
+  domain_id <- sprintf("D%02d", 1:m)
+  x_true1 <- stats::rnorm(m, 50, 10)
+  x_true2 <- stats::rnorm(m, 20, 5)
+  x_noise <- stats::rnorm(m, 0, 1)
+  u <- stats::rnorm(m, 0, 3)
+  e <- stats::rnorm(m, 0, 2)
+  direct_est <- 10 + 0.5 * x_true1 + 1.2 * x_true2 + u + e
+  direct_var <- rep(4, m)
+
+  data <- data.frame(
+    domain_id = domain_id, direct_est = direct_est, direct_var = direct_var,
+    x_true1 = x_true1, x_true2 = x_true2, x_noise = x_noise,
+    stringsAsFactors = FALSE
+  )
+
+  list(
+    data = data,
+    roles = list(
+      domain_id = "domain_id", direct_est = "direct_est", direct_var = "direct_var",
+      n_domain = NA_character_, auxiliaries = c("x_true1", "x_true2", "x_noise")
+    ),
+    direct_var_input = "variance", direct_var_values = direct_var,
+    aux_mode = "census", aux_variance_map = NULL,
+    out_of_sample = rep(FALSE, m), n_in_sample = m, n_out_of_sample = 0,
+    errors = list(), warnings = list(), valid = TRUE
+  )
+}
+
+# ---- ME-versus-standard divergence fixture: x_precise has a modest true
+# coefficient and is measured very precisely (small paired sampling
+# variance); x_noisy has a LARGER true coefficient -- so it wins on raw
+# in-sample fit under standard-mode selection, which ignores measurement
+# error entirely -- but is measured imprecisely (its paired sampling
+# variance is 70% of its own between-domain variance, well within the
+# Phase 2 plausibility threshold of 100%, so it is a legitimate candidate,
+# not one intake would have already rejected). Selecting genuinely within
+# the ME model via the Ybarra-Lohr correction must penalise x_noisy enough
+# to flip the winner to x_precise. Verified empirically during Phase 4
+# development (not assumed): standard-mode caic favours x_noisy
+# (229 vs. 311), ME-mode caic favours x_precise (311 vs. 503) -- a genuine
+# reversal, not a near-tie either mode could have produced by chance.
+mk_me_divergence_fixture <- function() {
+  set.seed(123)
+  m <- 50
+  domain_id <- sprintf("D%02d", 1:m)
+  x_precise <- stats::rnorm(m, 50, 10)
+  x_noisy <- stats::rnorm(m, 30, 8)
+  u <- stats::rnorm(m, 0, 2)
+  e <- stats::rnorm(m, 0, 2)
+  direct_est <- 5 + 1.0 * x_precise + 3.0 * x_noisy + u + e
+  direct_var <- rep(4, m)
+  var_precise <- rep(2, m)
+  var_noisy <- rep(45, m)
+
+  data <- data.frame(
+    domain_id = domain_id, direct_est = direct_est, direct_var = direct_var,
+    x_precise = x_precise, x_noisy = x_noisy, var_precise = var_precise, var_noisy = var_noisy,
+    stringsAsFactors = FALSE
+  )
+
+  list(
+    data = data,
+    roles = list(
+      domain_id = "domain_id", direct_est = "direct_est", direct_var = "direct_var",
+      n_domain = NA_character_, auxiliaries = c("x_precise", "x_noisy")
+    ),
+    direct_var_input = "variance", direct_var_values = direct_var,
+    aux_mode = "survey",
+    aux_variance_map = list(x_precise = "var_precise", x_noisy = "var_noisy"),
+    out_of_sample = rep(FALSE, m), n_in_sample = m, n_out_of_sample = 0,
+    errors = list(), warnings = list(), valid = TRUE
+  )
+}
+
+# ---- Planted-true-model recovery, every search strategy --------------------
+
+test_that("forward search recovers the planted true model", {
+  validated <- mk_planted_model_fixture()
+  res <- select_auxiliaries(validated, "fh_standard", criterion = "caic", search = "forward")
+  expect_true(res$converged)
+  expect_setequal(res$auxiliaries, c("x_true1", "x_true2"))
+})
+
+test_that("backward search recovers the planted true model", {
+  validated <- mk_planted_model_fixture()
+  res <- select_auxiliaries(validated, "fh_standard", criterion = "caic", search = "backward")
+  expect_true(res$converged)
+  expect_setequal(res$auxiliaries, c("x_true1", "x_true2"))
+})
+
+test_that("both-direction search recovers the planted true model", {
+  validated <- mk_planted_model_fixture()
+  res <- select_auxiliaries(validated, "fh_standard", criterion = "caic", search = "both")
+  expect_true(res$converged)
+  expect_setequal(res$auxiliaries, c("x_true1", "x_true2"))
+})
+
+test_that("exhaustive search recovers the planted true model", {
+  validated <- mk_planted_model_fixture()
+  res <- select_auxiliaries(validated, "fh_standard", criterion = "caic", search = "exhaustive")
+  expect_true(res$converged)
+  expect_setequal(res$auxiliaries, c("x_true1", "x_true2"))
+})
+
+# ---- Independent criterion recomputation: the honesty check ---------------
+
+test_that("every recorded criterion value in the selection path matches an independent recomputation", {
+  validated <- mk_planted_model_fixture()
+  res <- select_auxiliaries(validated, "fh_standard", criterion = "caic", search = "exhaustive")
+  expect_true(res$converged)
+
+  mismatches <- 0
+  for (i in seq_len(nrow(res$path))) {
+    row <- res$path[i, ]
+    if (is.na(row$criterion)) next
+    aux_set <- if (nzchar(row$auxiliaries)) strsplit(row$auxiliaries, ", ")[[1]] else character(0)
+    refit <- fit_candidate(validated, "fh_standard", aux_set)
+    recomputed <- compute_criterion(refit, "caic")
+    if (abs(recomputed - row$criterion) > 1e-6) mismatches <- mismatches + 1
+  }
+  expect_equal(mismatches, 0)
+})
+
+# ---- Force-include / force-exclude, every search strategy ------------------
+
+test_that("forward search respects force-include and force-exclude", {
+  validated <- mk_planted_model_fixture()
+  res <- select_auxiliaries(
+    validated, "fh_standard", criterion = "caic", search = "forward",
+    force_include = "x_noise", force_exclude = "x_true2"
+  )
+  expect_true(res$converged)
+  expect_true("x_noise" %in% res$auxiliaries)
+  expect_false("x_true2" %in% res$auxiliaries)
+})
+
+test_that("backward search respects force-include and force-exclude", {
+  validated <- mk_planted_model_fixture()
+  res <- select_auxiliaries(
+    validated, "fh_standard", criterion = "caic", search = "backward",
+    force_include = "x_noise", force_exclude = "x_true2"
+  )
+  expect_true(res$converged)
+  expect_true("x_noise" %in% res$auxiliaries)
+  expect_false("x_true2" %in% res$auxiliaries)
+})
+
+test_that("both-direction search respects force-include and force-exclude", {
+  validated <- mk_planted_model_fixture()
+  res <- select_auxiliaries(
+    validated, "fh_standard", criterion = "caic", search = "both",
+    force_include = "x_noise", force_exclude = "x_true2"
+  )
+  expect_true(res$converged)
+  expect_true("x_noise" %in% res$auxiliaries)
+  expect_false("x_true2" %in% res$auxiliaries)
+})
+
+test_that("exhaustive search respects force-include and force-exclude", {
+  validated <- mk_planted_model_fixture()
+  res <- select_auxiliaries(
+    validated, "fh_standard", criterion = "caic", search = "exhaustive",
+    force_include = "x_noise", force_exclude = "x_true2"
+  )
+  expect_true(res$converged)
+  expect_true("x_noise" %in% res$auxiliaries)
+  expect_false("x_true2" %in% res$auxiliaries)
+})
+
+test_that("force-including and force-excluding the same auxiliary is refused with a translated error", {
+  validated <- mk_planted_model_fixture()
+  res <- select_auxiliaries(
+    validated, "fh_standard", force_include = "x_true1", force_exclude = "x_true1"
+  )
+  expect_false(res$converged)
+  expect_equal(res$error$rule, "selection_force_conflict")
+})
+
+# ---- THE KEY TEST: ME-mode selection genuinely diverges from standard-mode
+
+test_that("select_auxiliaries_with_contrast: ME mode picks the precise auxiliary, standard mode picks the noisy one", {
+  validated <- mk_me_divergence_fixture()
+  outcome <- select_auxiliaries_with_contrast(validated, criterion = "caic", search = "forward")
+
+  expect_true(outcome$primary$converged)
+  expect_true(outcome$contrast$converged)
+  expect_equal(outcome$primary$method, "fh_me")
+  expect_equal(outcome$contrast$method, "fh_standard")
+
+  # This is the assertion the whole phase turns on: the ME-mode search,
+  # genuinely refitting each candidate via fit_fh_me(), must reject the
+  # noisy auxiliary that the standard-mode search (which never sees the
+  # measurement-error variance at all) accepts.
+  expect_true("x_precise" %in% outcome$primary$auxiliaries)
+  expect_false("x_noisy" %in% outcome$primary$auxiliaries)
+  expect_true("x_noisy" %in% outcome$contrast$auxiliaries)
+
+  expect_true(outcome$diverges)
+  expect_true("x_noisy" %in% outcome$only_in_other)
+})
+
+test_that("in census mode, select_auxiliaries_with_contrast never runs (or needs) a shadow selection", {
+  validated <- mk_planted_model_fixture()
+  outcome <- select_auxiliaries_with_contrast(validated, criterion = "caic", search = "forward")
+  expect_null(outcome$contrast)
+  expect_false(outcome$diverges)
+  expect_equal(outcome$primary$method, "fh_standard")
+})
+
+test_that("every ME-mode candidate is genuinely refit as an ME model, never scored via a standard-mode shortcut", {
+  # Directly probes fit_candidate() rather than the search wrapper: the
+  # method returned on the fitted result must be "fh_me" for every
+  # candidate subset an ME-mode search could visit, including the
+  # single-auxiliary and full-set candidates.
+  validated <- mk_me_divergence_fixture()
+  for (subset in list("x_precise", "x_noisy", c("x_precise", "x_noisy"))) {
+    r <- fit_candidate(validated, "fh_me", subset)
+    expect_true(r$converged, info = paste(subset, collapse = ","))
+    expect_equal(r$method, "fh_me", info = paste(subset, collapse = ","))
+    expect_equal(r$emdi_fit$method$method, "me", info = paste(subset, collapse = ","))
+  }
+})
+
+# ---- Signal-to-noise display (CLAUDE.md section A6) ------------------------
+
+test_that("compute_signal_to_noise reports the expected ratio direction for the divergence fixture", {
+  validated <- mk_me_divergence_fixture()
+  snr <- compute_signal_to_noise(validated)
+  expect_setequal(snr$auxiliary, c("x_precise", "x_noisy"))
+
+  precise_ratio <- snr$ratio[snr$auxiliary == "x_precise"]
+  noisy_ratio <- snr$ratio[snr$auxiliary == "x_noisy"]
+  expect_true(noisy_ratio > precise_ratio)
+  expect_true(precise_ratio < 0.1) # very precise by construction
+  expect_true(noisy_ratio > 0.5) # noisy but still under the Phase 2 validity threshold of 1.0
+})
+
+test_that("compute_signal_to_noise is not offered/computed in census mode", {
+  validated <- mk_planted_model_fixture()
+  res <- select_auxiliaries(validated, "fh_standard", search = "forward")
+  expect_null(res$signal_to_noise)
+})
+
+# ---- Ceilings and tractability ---------------------------------------------
+
+test_that("exhaustive search is refused with a translated error above the tractability ceiling", {
+  validated <- mk_planted_model_fixture()
+  validated$roles$auxiliaries <- paste0("v", 1:12)
+  for (v in paste0("v", 1:12)) validated$data[[v]] <- stats::rnorm(validated$n_in_sample)
+
+  res <- select_auxiliaries(validated, "fh_standard", search = "exhaustive")
+  expect_false(res$converged)
+  expect_equal(res$error$rule, "selection_exhaustive_too_large")
+})
+
+test_that("a candidate count above the auxiliary ceiling produces a warning, not a block", {
+  validated <- mk_planted_model_fixture()
+  # n_in_sample = 40 -> ceiling well below 8 free auxiliaries with the
+  # default min_obs_per_parameter, so this should warn but still run.
+  validated$roles$auxiliaries <- paste0("v", 1:8)
+  for (v in paste0("v", 1:8)) validated$data[[v]] <- stats::rnorm(validated$n_in_sample)
+
+  res <- select_auxiliaries(validated, "fh_standard", search = "forward")
+  expect_true(res$converged)
+  expect_true(any(vapply(res$warnings, function(w) w$rule == "selection_ceiling_warning", logical(1))))
+})
+
+# ---- Degenerate cases -------------------------------------------------------
+
+test_that("degenerate case: a single candidate auxiliary is handled by every search strategy", {
+  validated <- mk_planted_model_fixture()
+  validated$roles$auxiliaries <- "x_true1"
+  for (search in sae_selection_config$searches) {
+    res <- select_auxiliaries(validated, "fh_standard", search = search)
+    expect_true(res$converged, info = search)
+    expect_true(all(res$auxiliaries %in% "x_true1"), info = search)
+  }
+})
+
+test_that("degenerate case: every auxiliary force-included leaves nothing to search, but still returns a model", {
+  validated <- mk_planted_model_fixture()
+  res <- select_auxiliaries(
+    validated, "fh_standard", search = "forward",
+    force_include = validated$roles$auxiliaries
+  )
+  expect_true(res$converged)
+  expect_setequal(res$auxiliaries, validated$roles$auxiliaries)
+  expect_equal(nrow(res$path), 1) # nothing left to try beyond the forced starting model
+})
+
+test_that("degenerate case: ME-mode search never fits an empty (zero-auxiliary) candidate", {
+  validated <- mk_me_divergence_fixture()
+  res <- select_auxiliaries(validated, "fh_me", search = "backward")
+  expect_true(res$converged)
+  # Backward elimination must stop before removing the last auxiliary,
+  # since fit_fh_me() cannot fit an empty right-hand side.
+  expect_true(length(res$auxiliaries) >= 1)
+  empty_rows <- res$path[res$path$auxiliaries == "" & !is.na(res$path$criterion), ]
+  expect_equal(nrow(empty_rows), 0)
+})
+
+# ---- Selection-path structure (CLAUDE.md section A6: "not a black box") ----
+
+test_that("the selection path is a structured, inspectable object with the documented columns", {
+  validated <- mk_planted_model_fixture()
+  res <- select_auxiliaries(validated, "fh_standard", search = "forward")
+  expect_s3_class(res$path, "data.frame")
+  expect_setequal(names(res$path), c("step", "action", "variable", "auxiliaries", "criterion", "chosen", "final"))
+  expect_equal(sum(res$path$final), 1)
+})
+
+test_that("criterion_is_better orders AIC-family criteria ascending and adjr2 descending", {
+  expect_true(criterion_is_better(10, 20, "caic"))
+  expect_false(criterion_is_better(20, 10, "caic"))
+  expect_true(criterion_is_better(0.8, 0.6, "adjr2"))
+  expect_false(criterion_is_better(0.6, 0.8, "adjr2"))
+  expect_false(criterion_is_better(NA_real_, 10, "caic"))
+})
