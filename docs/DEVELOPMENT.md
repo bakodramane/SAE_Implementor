@@ -191,3 +191,36 @@ suite can no longer mask this class of bug. **Any test file for code that
 calls another package only via `::` must not attach that package itself** --
 doing so for convenience quietly defeats the one thing namespacing is
 supposed to guarantee.
+
+## A newly-added runtime dependency must be added to CI's install list in the same change
+
+Fixing the bug above exposed a second, distinct gap: CI's "Install R package
+dependencies" step never included `emdi` at all, even though Phase 3 made it
+a genuine runtime dependency of `R/fct_fh.R` and `R/fct_fh_me.R`. Every local
+test run passed, because `emdi` had already been installed locally back in
+Phase 0's feasibility spike and simply never needed reinstalling -- so there
+was no moment where its absence from CI's declared list was ever exercised,
+until a genuinely fresh CI runner (which starts with nothing beyond base R)
+hit it and failed at test *collection*, before a single assertion ran.
+
+This is the environment-provisioning version of the same shape of bug as the
+`library(emdi)`-in-tests issue above, and the Phase 1/2 fresh-process and
+idle-state rules in `CLAUDE.md` section A11: a state that is always already
+satisfied in the environment you happen to be working in is a state that
+isn't actually being tested.
+
+Fixed two ways, deliberately not just the minimal patch:
+
+1. `emdi` added to `tools/ci_dependencies.R`, plus an explicit
+   `apt-get install` step in `.github/workflows/ci.yml` for the system
+   libraries (`libgdal-dev`, `libgeos-dev`, `libproj-dev`,
+   `libudunits2-dev`) its spatial dependency chain (`sf`, `spdep`, ...)
+   needs to build, even from an RSPM binary.
+2. `tools/ci_dependencies.R` is now the **single declared list** the CI
+   workflow installs from, and `tools/check_declared_dependencies.R` (also
+   wired into CI) walks `app.R`/`R/*.R` for every `pkg::fn()` call and
+   every `library()`/`require()`/`requireNamespace()`, and fails the build
+   if anything used is missing from that list. A future phase that starts
+   calling a new package (`DT`, `plotly`, `quarto`, ... per the later-phase
+   plan in `CLAUDE.md` Part B) will get a clear, immediate, named failure
+   here instead of a repeat of this incident.

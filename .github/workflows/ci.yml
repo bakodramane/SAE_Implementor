@@ -21,12 +21,26 @@ jobs:
 
       - uses: browser-actions/setup-chrome@v1
 
+      # emdi (the estimation core's only runtime dependency, per CLAUDE.md
+      # section A3) pulls in the sf/spdep spatial chain transitively, which
+      # needs GDAL/GEOS/PROJ/udunits2 system libraries to build even when
+      # a binary R package is available -- see docs/phase-0/DEPENDENCIES.md
+      # for the full chain this mirrors on the Wasm side.
+      - name: Install system libraries for emdi's spatial dependency chain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgdal-dev libgeos-dev libproj-dev libudunits2-dev
+
+      # tools/ci_dependencies.R is the single source of truth for this list
+      # -- it must include every package app.R or R/*.R actually loads or
+      # calls package::function() against, not just what the test suite
+      # happens to need. tools/check_declared_dependencies.R (run below)
+      # fails the build if the two ever drift apart again. See
+      # docs/DEVELOPMENT.md for the Phase 3 incident this exists to prevent.
       - name: Install R package dependencies
         run: |
-          install.packages(c(
-            "shiny", "bslib", "shiny.i18n", "jsonlite",
-            "testthat", "shinytest2", "lintr"
-          ))
+          source("tools/ci_dependencies.R")
+          install.packages(ci_declared_packages)
         shell: Rscript {0}
 
       - name: Hard-coded UI string check (CLAUDE.md section A9)
@@ -34,6 +48,9 @@ jobs:
 
       - name: Translation coverage check (CLAUDE.md section A9)
         run: Rscript tools/check_translation_coverage.R
+
+      - name: Declared-dependency check (every package app.R/R/*.R uses must be installed by CI)
+        run: Rscript tools/check_declared_dependencies.R
 
       - name: Lint
         run: |
