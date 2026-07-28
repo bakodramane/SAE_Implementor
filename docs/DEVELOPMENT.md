@@ -104,3 +104,90 @@ cannot carry an explanatory comment for this: its format is DCF (Debian
 Control File), and standalone `#`-prefixed comment lines there caused a parse
 error (`Invalid DCF format`) rather than being ignored, so the reasoning has
 to live here instead of alongside the setting.
+
+## `emdi::fh()`'s progress/informational messages are on stderr, not stdout
+
+`emdi::fh(method = "me", mse_type = "jackknife")` prints one `message()` call
+per domain during the jackknife MSE loop (e.g. `"domain =1"`), and both
+standard and ME fits print informational notes the same way (e.g. *"Please
+note that the model selection criteria are only computed based on the
+in-sample domains."*). All of this is emitted via `message()` (stderr), not
+`cat()`/`print()` (stdout).
+
+`utils::capture.output()` defaults to `type = "output"` and only captures
+stdout, so wrapping an `emdi::fh()` call in `capture.output()` alone does
+**not** suppress any of this -- confirmed by direct testing in Phase 3, after
+carrying forward an unverified assumption from the Phase 0 spike that it did.
+Use `withCallingHandlers(..., message = function(m) invokeRestart(
+"muffleMessage"))` (or `suppressMessages()` for a simpler blanket version) to
+actually silence it. `R/fct_fh.R` and `R/fct_fh_me.R` go one step further:
+their `message` handler parses each `"domain =N"` string via regex and feeds
+it to an optional `progress_callback(current, total)` before muffling, which
+is how they drive real, granular UI progress from the same messages that
+would otherwise spam the console -- see their roxygen documentation.
+
+## AST-walking scripts must not touch a "missing argument" placeholder
+
+`tools/check_hardcoded_strings.R` and `tools/check_translation_coverage.R`
+both walk parsed R code as call objects (`is.call()`, `as.list(e)[-1]`, and
+so on) rather than using text/regex. R represents a few genuinely different
+things internally as the same special "argument is missing" placeholder --
+a blank argument slot in a call (e.g. the omitted row index in
+`combined_data[, aux_variance_cols, drop = FALSE]`) is one; a function
+formal with no default (e.g. `function(w) invokeRestart(...)`) may be
+another. Touching this placeholder with an ordinary predicate like
+`is.character(a)` or `is.call(a)` -- not just printing or deparsing it --
+throws `argument "a" is missing, with no default` from deep inside R's own
+promise handling, not from anything wrong with the calling script's logic.
+
+Found in Phase 3: both scripts, unchanged since Phase 1/2, started crashing
+outright (not silently misbehaving -- a hard R error, `Execution halted`)
+the moment `R/fct_fh_me.R` introduced `combined_data[, aux_variance_cols,
+drop = FALSE]`. Phase 1/2's code never happened to contain this shape, so
+the crash was latent rather than absent. Fixed by wrapping each argument's
+inspection in its own `tryCatch()`, treating any error as "skip this
+argument, it isn't a string or a call I can safely recurse into" rather than
+trying to special-case every syntactic form that can produce the
+placeholder. If either script starts crashing again on a `"argument ... is
+missing"` error, this is almost certainly the same class of cause.
+
+## `library(pkg)` in a test file can mask a missing `pkg::` prefix in the app
+
+**This is the most important gotcha in this file so far: a bug that passed
+every unit test, every `shiny::testServer()` test, and every static check,
+and would still have made estimation completely non-functional for every
+user in the real app.**
+
+`R/fct_estimate.R`'s `build_estimation_result()` called bare `estimators(...)`
+instead of `emdi::estimators(...)`. `app.R` never runs `library(emdi)` --
+only `emdi::fh()`, fully qualified -- because attaching heavy dependencies
+that are only ever called through `::` buys nothing and is exactly the kind
+of implicit global state this project avoids elsewhere. But every Phase 3
+test file (`test-estimate-fh-standard.R`, `test-estimate-fh-me.R`,
+`test-estimate-module.R`) opened with `library(emdi)`, purely to get
+`data("eusilcA_smpAgg")` working conveniently. That attached the whole
+package to the search path, so the bare `estimators(...)` call resolved
+fine in every single test -- while silently depending on test-only setup
+that production never has.
+
+The failure mode in the real app was not a clean error, either: an
+unresolved bare name inside a `shiny::observeEvent()` (not a `render*()`)
+fails the observer without putting anything in the page -- no red Shiny
+error banner, no changed output. The only visible symptom was the
+`withProgress()` "Fitting the model..." notification staying open forever,
+because the error unwound out of that block before it could close. From the
+browser this looked exactly like a hang, not an error. Found only by
+driving the full upload-to-estimate flow in a real (headless) Chrome via
+`shinytest2::AppDriver` and clicking "Run estimation" for real -- every
+`shiny::testServer()` test called `fit_fh_standard()`/`fit_fh_me()` directly
+in a process that had, by then, already loaded `library(emdi)` from an
+earlier test file in the same run, so even they did not catch it.
+
+Fixed by qualifying the call (`emdi::estimators(...)`) and, just as
+importantly, removing `library(emdi)` from all three test files (replaced
+with `data("eusilcA_smpAgg", package = "emdi", envir = environment())`,
+which loads the built-in dataset without attaching the package) so the test
+suite can no longer mask this class of bug. **Any test file for code that
+calls another package only via `::` must not attach that package itself** --
+doing so for convenience quietly defeats the one thing namespacing is
+supposed to guarantee.
