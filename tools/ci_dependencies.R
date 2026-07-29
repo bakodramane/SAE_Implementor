@@ -8,7 +8,17 @@
 #' dependency without CI's install step being updated to match, and the
 #' gap was invisible locally because emdi was already installed there from
 #' earlier work.
+# Phase 6 additions: DT (sortable/filterable estimates table) and plotly
+# (interactive scatter/CV/ranking/shrinkage/residual plots, all needing
+# hover-identify-the-domain per CLAUDE.md section A8) -- both pure-R-plus-
+# bundled-JS htmlwidgets, no CDN fetch at render time. sf is added as an
+# explicit direct dependency for R/mod_dashboard.R's optional choropleth
+# map (`sf::st_read()`); it was already present transitively via emdi's
+# spatial chain (Phase 0), but Phase 6 is the first code in this
+# repository to call it directly, so it must be declared here too, not
+# just installed as a side effect of installing emdi.
 ci_declared_packages <- c(
   "shiny", "bslib", "shiny.i18n", "jsonlite", "emdi", "svglite",
+  "DT", "plotly", "sf",
   "testthat", "shinytest2", "lintr"
 )

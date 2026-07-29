@@ -121,3 +121,48 @@ in R, with PDF export via the browser's own print function against
 purely technical finding that plot text needed `svglite` rather than base
 R's own `grDevices::svg()`, which rendered visibly corrupted text in a
 real browser.
+
+## Dashboard (Phase 6, section A8)
+
+### The optional map ships, but as a static choropleth, not `leaflet`
+
+Section A8's map has been an open decision since Phase 0. It ships in
+Phase 6, but deliberately not as a `leaflet` map: `leaflet`'s default
+basemap tiles are fetched from a network tile server at render time,
+which is silently broken in this application's actual target environment
+(an offline training room, section A1) -- a map that renders correctly in
+a connected dev browser and shows blank grey tiles in the field is the
+same "works locally, fails in the real environment" pattern behind the
+Phase 3/A11 test-parity lessons, wearing a cartographic hat. Bundling an
+offline tile cache was considered and rejected: a second, separate weight
+on top of the already-153MB bundle (section A3), for basemap context this
+application's choropleths do not need (an area's shade is meaningful
+relative to its neighbours, not to a street map underneath it).
+
+The map instead reuses `R/fct_report.R`'s existing `render_plot_svg()`/
+`svg_tag()` pipeline -- `sf::plot()` rendered to inline SVG via
+`svglite`, exactly like every other plot in this application. This adds
+no new spatial dependency (`sf` was already bundled transitively via
+`emdi`, confirmed in Phase 0; Phase 6 is only the first code to call it
+directly, hence `tools/ci_dependencies.R`'s addition), fetches nothing
+over the network at render time, and degrades exactly as section A8
+requires: gated behind a user-supplied boundary file, with every other
+dashboard view unaffected by its absence. See `R/mod_dashboard.R`'s own
+`mod_dashboard_map_ui()` documentation for the full reasoning. GeoJSON is
+the only supported boundary format for v1 -- zipped-shapefile upload is a
+straightforward but non-trivial multi-file-input addition, recorded as a
+v1.1 item rather than silently dropped.
+
+### The flagged-domains panel is one function, read by every view
+
+`compute_flagged_domains()` (`R/fct_dashboard.R`) is the single source of
+truth for which domains are untrustworthy and why. Every dashboard view
+that needs to know -- the always-visible panel itself, the estimates
+table's row styling and default sort, and the scatter/CV-comparison
+plots' colouring -- reads this same function's output rather than
+recomputing its own notion of "flagged", precisely so a domain cannot be
+flagged in one view and not another. "High CV" uses the more severe of
+the two section A7.9 thresholds (`cv_threshold_caution`, the
+not-recommended-for-publication boundary), a deliberate choice to keep
+the panel conservative about what counts as untrustworthy rather than
+firing on the merely "publish with caution" band.
