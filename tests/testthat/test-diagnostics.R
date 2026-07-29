@@ -301,3 +301,55 @@ test_that("run_diagnostics works identically in ME mode (fh_r2/adj_r2 present, n
   expect_false(anyNA(diagnostics$model_diagnostics$stud_resid))
   expect_true(is.logical(diagnostics$verdict$leads_with_failure))
 })
+
+test_that("run_diagnostics does not warn and correctly aligns gamma with random_effects in ME mode with out-of-sample domains", {
+  # Regression test: fit$model$gamma$Gamma is returned by emdi at full
+  # length (in-sample + out-of-sample), while fit$model$random_effects is
+  # in-sample only. Dividing the two directly recycles gamma silently
+  # instead of erroring, producing wrong stud_random_effects. This fixture
+  # -- unlike the ME fixture above, which has no out-of-sample domains and
+  # therefore never exposed the bug -- plants out-of-sample rows so the
+  # length mismatch actually occurs.
+  set.seed(11)
+  m_in <- 38
+  m_out <- 12
+  m <- m_in + m_out
+  d <- data.frame(
+    domain_id = sprintf("D%02d", 1:m), x = stats::rnorm(m, 50, 10), var_x = rep(2, m),
+    stringsAsFactors = FALSE
+  )
+  u <- stats::rnorm(m, 0, 10)
+  e <- stats::rnorm(m, 0, 5)
+  d$direct_est <- 5 + 1.5 * d$x + u + e
+  d$direct_var <- rep(25, m)
+  out_idx <- (m_in + 1):m
+  d$direct_est[out_idx] <- NA
+  d$direct_var[out_idx] <- NA
+
+  validated <- list(
+    data = d,
+    roles = list(domain_id = "domain_id", direct_est = "direct_est", direct_var = "direct_var",
+                 n_domain = NA_character_, auxiliaries = "x"),
+    direct_var_input = "variance", direct_var_values = d$direct_var,
+    aux_mode = "survey", aux_variance_map = list(x = "var_x"),
+    out_of_sample = is.na(d$direct_est), n_in_sample = m_in, n_out_of_sample = m_out,
+    errors = list(), warnings = list(), valid = TRUE
+  )
+  result <- fit_fh_me(validated)
+  stopifnot(isTRUE(result$converged))
+
+  expect_no_warning(q <- extract_in_sample_fit_quantities(result))
+  expect_length(q$gamma, m_in)
+  expect_length(q$random_effects, m_in)
+  expect_equal(length(q$stud_random_effects), length(q$stud_resid))
+  # The raw (unstandardised) identity random_effects_i == gamma_i * raw_resid_i
+  # holds exactly once gamma is correctly aligned to in-sample domains -- this
+  # is the alignment check. (The further-standardised stud_resid/
+  # stud_random_effects identity is documented as approximate rather than
+  # exact in ME mode -- see extract_in_sample_fit_quantities()'s roxygen --
+  # so it is not asserted here.)
+  expect_equal(q$random_effects, q$gamma * q$raw_resid, tolerance = 1e-8)
+
+  expect_no_warning(diagnostics <- run_diagnostics(result, validated))
+  expect_false(anyNA(diagnostics$model_diagnostics$stud_random_effects))
+})

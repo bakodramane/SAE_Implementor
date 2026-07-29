@@ -106,11 +106,18 @@ compute_model_output <- function(result) {
 #' The single place that reconstructs `direct`, the regression fitted value
 #' (`fit$model$fitted`, confirmed in Phase 4 development to be exactly
 #' `X %*% beta`, not the EBLUP), `vardir`, `sigmau2`, and the design matrix
-#' `X`, all in the same in-sample row order -- verified empirically, not
-#' assumed, via `fit$model$gamma$Domain` matching `combined_data`'s
-#' in-sample row order, and via the identity `random_effects == gamma *
-#' (direct - fitted)` holding to machine precision, which only holds if
-#' `gamma` and `random_effects` share that same row order too.
+#' `X`, all in the same in-sample row order. `fit$model$gamma$Gamma` is
+#' **not** subset to in-sample domains by `emdi` -- in ME mode with
+#' out-of-sample domains present it is the full-length table (confirmed
+#' empirically: length `m`, versus `fit$model$random_effects` at
+#' length `n_in_sample`), so it is matched onto `domain_id` via
+#' `fit$model$gamma$Domain` rather than assumed to share row order or
+#' length with `random_effects`. Getting this wrong does not error; it
+#' silently recycles `gamma` against `random_effects`, producing wrong
+#' `stud_random_effects` values -- exactly the failure mode CLAUDE.md
+#' Principle 1 exists to prevent. The identity `random_effects == gamma *
+#' (direct - fitted)` holding to machine precision after this matching
+#' is the empirical check that the alignment is correct.
 #'
 #' **Standardised residuals and standardised random effects are the same
 #' quantity here.** For every domain, `random_effects_i == gamma_i *
@@ -155,7 +162,9 @@ extract_in_sample_fit_quantities <- function(result) {
   raw_resid <- direct - fitted_vals
   stud_resid <- raw_resid / sqrt(vardir + sigmau2)
 
-  gamma <- fit$model$gamma$Gamma
+  domain_id <- as.character(combined[[fit$framework$domains]][in_sample_rows])
+  gamma_table <- fit$model$gamma
+  gamma <- as.numeric(gamma_table$Gamma[match(domain_id, as.character(gamma_table$Domain))])
   random_effects <- as.numeric(fit$model$random_effects)
   stud_random_effects <- random_effects / sqrt(sigmau2 * gamma)
 
@@ -164,7 +173,7 @@ extract_in_sample_fit_quantities <- function(result) {
   storage.mode(X) <- "double" # nolint: object_name_linter.
 
   list(
-    domain_id = as.character(combined[[fit$framework$domains]][in_sample_rows]),
+    domain_id = domain_id,
     direct = direct, fitted = fitted_vals, vardir = vardir, sigmau2 = sigmau2,
     raw_resid = raw_resid, stud_resid = stud_resid,
     gamma = gamma, random_effects = random_effects, stud_random_effects = stud_random_effects,
