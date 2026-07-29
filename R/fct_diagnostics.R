@@ -18,7 +18,13 @@
 #'   flagged influential when it exceeds `multiplier / n`, the standard
 #'   `4/n` rule of thumb generalised to a configurable multiplier), and
 #'   `shapiro_min_n`/`shapiro_max_n` (R's own `shapiro.test()` sample-size
-#'   bounds, kept here rather than hard-coded at the call site).
+#'   bounds, kept here rather than hard-coded at the call site), and
+#'   `divergence_flag_threshold` (Phase 6, CLAUDE.md section A8's
+#'   flagged-domains panel: an in-sample domain is flagged for "large
+#'   direct-versus-model divergence" when `abs(direct_est - model_est) /
+#'   abs(direct_est)` exceeds this fraction -- kept in this single shared
+#'   configuration object, not local to `R/fct_dashboard.R`, per section
+#'   A12's "no hard-coded thresholds" rule).
 sae_diagnostics_config <- list(
   cv_threshold_publishable = 0.20,
   cv_threshold_caution = 0.33,
@@ -28,7 +34,8 @@ sae_diagnostics_config <- list(
   efficiency_gain_threshold = 0.05,
   influence_flag_multiplier = 4,
   shapiro_min_n = 3L,
-  shapiro_max_n = 5000L
+  shapiro_max_n = 5000L,
+  divergence_flag_threshold = 0.25
 )
 
 #' Summarise a numeric vector for the data-summary section

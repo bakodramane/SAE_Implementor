@@ -100,7 +100,10 @@ server <- function(input, output, session) {
   # this reactive to build the exportable HTML report and settings JSON.
   # Not yet consumed elsewhere -- Phase 6 (dashboard) is its next reader.
   diagnosed <- mod_diagnostics_server("diagnostics", i18n, parsed, validated, estimated, selected, report_print_css)
-  mod_dashboard_server("dashboard")
+  # Phase 6: the interactive dashboard reads the same converged-estimation/
+  # diagnostics reactives as mod_diagnostics_server, not a second copy of
+  # the pipeline -- see R/mod_dashboard.R.
+  mod_dashboard_server("dashboard", i18n, estimated, diagnosed)
 }
 
 shinyApp(ui, server)
