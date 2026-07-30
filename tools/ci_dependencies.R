@@ -17,8 +17,20 @@
 # spatial chain (Phase 0), but Phase 6 is the first code in this
 # repository to call it directly, so it must be declared here too, not
 # just installed as a side effect of installing emdi.
+#
+# Phase 8 addition: textshaping. Not called anywhere in app.R/R/*.R -- it
+# is svglite's own hard runtime dependency (via systemfonts) for the
+# text-rendering path R/fct_report.R#render_plot_svg() exercises, and it
+# is only a Suggests of systemfonts, so shinylive::export()'s automatic
+# dependency scan never bundled it for the WASM build even though it was
+# always present natively. Discovered in Phase 8's Gate 1 offline
+# acceptance test (docs/phase-8/OFFLINE-ACCEPTANCE.md) -- report
+# generation crashed under the real exported build with "there is no
+# package called 'textshaping'" despite passing every native-R test.
+# Declared here, and referenced (inertly) in render_plot_svg() itself, so
+# both CI/native installs and the shinylive export bundle it.
 ci_declared_packages <- c(
-  "shiny", "bslib", "shiny.i18n", "jsonlite", "emdi", "svglite",
+  "shiny", "bslib", "shiny.i18n", "jsonlite", "emdi", "svglite", "textshaping",
   "DT", "plotly", "sf",
   "testthat", "shinytest2", "lintr"
 )

@@ -35,6 +35,22 @@
 #' @param width,height Numeric, inches, passed to `svglite::svglite()`.
 #' @return Character scalar: the `<svg>...</svg>` markup, starting at `<svg`.
 render_plot_svg <- function(plot_fn, width = 6, height = 4) {
+  # svglite's text rendering goes through systemfonts, which -- for the
+  # font-matching/glyph-shaping path svglite actually exercises here --
+  # hard-requires 'textshaping' (loadNamespace(), not requireNamespace(),
+  # so it errors rather than degrading). Under WASM, textshaping is
+  # available in the r-wasm package repo but was never being bundled,
+  # because nothing in this codebase calls it by name, so shinylive's
+  # static dependency scan never found it -- textshaping is only a
+  # Suggests of systemfonts, not a hard Imports/Depends shinylive's export
+  # walks automatically. This was invisible against native R (Gate 1's own
+  # target build), where textshaping happened to already be installed,
+  # exactly the Phase 3 emdi/docs/DEVELOPMENT.md gap: a genuine runtime
+  # dependency that only surfaces when tested against the actual shipped
+  # build. The line below is a real (if inert) reference that makes it
+  # visible to that static scan; see tools/ci_dependencies.R for the
+  # matching CI/export-time install declaration.
+  requireNamespace("textshaping", quietly = TRUE)
   tmp <- tempfile(fileext = ".svg")
   svglite::svglite(tmp, width = width, height = height)
   tryCatch(plot_fn(), finally = grDevices::dev.off())
