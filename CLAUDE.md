@@ -120,7 +120,16 @@ The user selects between the two modes through a single clear question, phrased 
 
 ### A5.4 Out of scope for v1
 
-Unit-level models, spatial FH (SEBLUP), robust FH, M-quantile, and semi-parametric extensions. Structure the estimation module so that adding a method later requires registering it, not rewriting the pipeline.
+v1 shipped without unit-level models, spatial FH (SEBLUP), robust FH, M-quantile, and semi-parametric extensions. The estimation module is structured so that adding a method later requires registering it, not rewriting the pipeline.
+
+### A5.5 Spatial Fay–Herriot (SEBLUP) — post-v1 extension, in progress
+
+On the evidence of the merged feasibility spike (`docs/spatial-spike/`), SEBLUP is being added as a registered estimation method after v1, staged phase by phase in the **Part B addendum — SEBLUP build plan** below. Two spike findings are binding on that build and on every layer that touches a spatial fit:
+
+- **The out-of-sample / no-MSE reality is a defining property, not a caveat.** For out-of-sample domains the spatial model returns a purely synthetic regression point estimate (Xβ, no spatial borrowing) and **no MSE at all** — analytical gives none, and the bootstrap returns none after ~100 s of WASM compute. An out-of-sample spatial estimate must therefore **never** be dressed in the quality apparatus of an in-sample one: no CV, no quality class, no publishable/not-publishable verdict, because it has no MSE to compute them from. The estimation result contract carries, per domain, an explicit "in-sample, with MSE" vs "out-of-sample, point estimate only, no MSE" distinction that every downstream layer must respect and surface. The mandatory test fixture for this extension is a spatial fit **with** out-of-sample domains, asserting the out-of-sample domains carry no MSE and are surfaced as such — the A11 ME-plus-out-of-sample intersection discipline applied to the spatial axis.
+- **SEBLUP + measurement error is permanently out of scope (undeployable).** `emdi` refuses the combination (`method="me"` with `correlation="spatial"`) with an explicit guard, not a silent drop, and no published reference exists to validate a custom frequentist combined estimator against — so per principle 1 it cannot ship as a trusted estimator. The app treats "spatial" and "measurement error" as two axes whose combined cell is **blocked with a clear, translated message offering the two valid alternatives**, never silently degraded to one. It is documented as a known limitation, not a roadmap promise; a future published, validated combined estimator would be a fresh spike, not a resumption of this build.
+
+A third invariant is operational rather than methodological: **the spatial weights matrix W must be aligned to the data by `domain_id`, never by row position.** A W whose row/column order does not match the data order produces plausible, wrong spatial estimates with no error raised — the same silent-wrong-numbers shape as the Phase 7 gamma-subset bug. W is built and carried keyed to `domain_id`, alignment is asserted at estimation time, and a test must confirm that a deliberately permuted W fails.
 
 ---
 
@@ -231,6 +240,8 @@ SAE_Implementor/
 ├── docs/
 │   ├── PHASES.md              # if Part B is split out
 │   ├── METHODS.md             # methodological notes and references
+│   ├── SEBLUP-PLAN.md         # paste-ready session openers for the Part B addendum SEBLUP build
+│   ├── spatial-spike/         # merged SEBLUP feasibility spike (evidence base for the SEBLUP build)
 │   └── USER-GUIDE-EN.md / USER-GUIDE-FR.md
 ├── deploy/
 │   ├── export_shinylive.R
@@ -488,3 +499,60 @@ Sign-off responses are limited to: **PROCEED**, **PROCEED WITH CONDITIONS** (con
 - Arima, S., Datta, G. S. and Liseo, B. (2015). Bayesian estimators for small area models when auxiliary information is measured with error. *Scandinavian Journal of Statistics* 42, 518–529.
 - Kreutzmann, A.-K. et al. The R package `emdi` for estimating and mapping regionally disaggregated indicators. *Journal of Statistical Software*.
 - FAO / Global Strategy (2015). *Spatial Disaggregation and Small-Area Estimation Methods for Agricultural Surveys: Solutions and Perspectives*. Technical Report Series.
+- Petrucci, A. and Salvati, N. (2006). Small area estimation for spatial correlation in watershed erosion assessment. *Journal of Agricultural, Biological, and Environmental Statistics* 11(2), 169–182. (SEBLUP.)
+
+---
+
+# PART B ADDENDUM — SEBLUP BUILD PLAN (post-v1)
+
+Adds spatial Fay–Herriot (SEBLUP) as a registered estimation method, staged and signed off phase by phase exactly as the original Phase 0–8 build was. Cut each phase branch from `main` only after the prior phase is merged **and main's HEAD SHA is observed to contain it**. No phase begins without explicit sign-off (A2). Evidence base: the merged spike, `docs/spatial-spike/`. The three governing invariants are stated in A5.5 above and bind every phase; they are the reason this plan exists in the constitution rather than only as an operational script.
+
+The full paste-ready session openers for each phase live in `docs/SEBLUP-PLAN.md` (pasted one at a time); the durable governance — scope and acceptance criteria — is recorded here.
+
+### Cross-cutting rules (every phase)
+
+- Read CLAUDE.md in full at the start of every phase, through the Phase 8 transitive-WASM-dependency rule and A5.5.
+- Windows PowerShell (`;` not `&&`); no `gh` CLI; manual PRs; branch per phase cut from `main`, HEAD SHA confirmed.
+- Standing testing amendments apply: fresh-process testing; initial/pre-state testing; test-environment parity (no `library()` of any package the app does not attach — fully-qualify `spdep::` and `emdi::`; the declared-dependency checker must declare `spdep`); verify render/export paths on the actual WASM build.
+- Any estimator change carries a published-result correctness anchor to a stated tolerance, shown to reject a real defect (the Phase 3 discipline).
+- Record deviations and findings as CLAUDE.md amendments in the same session; reconcile A10's file list with new files (`R/fct_fh_spatial.R` arrives at S2).
+
+### Phase S1 — Spatial input and data-contract extension
+
+**Scope.** Accept per-domain coordinates (longitude/latitude) keyed to `domain_id` (extra CSV columns or a companion coordinates file joined on `domain_id`), plus an optional pre-computed W/neighbour file. Build a row-standardised W via `spdep` (`knearneigh`→`knn2nb`→`nb2mat`, user-selectable k, or a distance band), keyed to `domain_id` throughout. Validation: isolated/no-neighbour domain (breaks the SAR model) caught with a translated message; missing coordinates; misshaped/misaligned W; a warning (not error) for source-flagged low-quality coordinates (`controle_requis`). No estimation runs. Reference fixture: `coordonnees_rgph2019_359.csv` (359 communes).
+
+**Acceptance criteria.** W builds correctly and row-standardised from the real 359-commune coordinates and is keyed to `domain_id`; every validation rule (isolated domain, missing coordinates, misshaped/misaligned W, low-quality-coordinate warning) has a triggering fixture with a specific translated message; `spdep` is declared and the declared-dependency check passes; no estimator code touched.
+
+### Phase S2 — SEBLUP estimator, registry integration, and the OOS/no-MSE contract
+
+**Scope.** `R/fct_fh_spatial.R` implementing SEBLUP via `emdi::fh(correlation="spatial", corMatrix=W)`, registered through the A5.4 registry with the uniform result contract. Invariant 3: W aligned by `domain_id` at fit time; a permuted W must fail. Invariant 1: in-sample domains get analytical spatial MSE and CV; out-of-sample domains get the synthetic point estimate only, explicitly marked as carrying no MSE, with the per-domain distinction exposed on the result object; never fabricate an MSE/CV/quality class for an out-of-sample spatial domain. Invariant 2: detect and block the spatial+ME combination with a translated message offering the valid alternatives. Progress feedback per the three-second rule.
+
+**Acceptance criteria.** SEBLUP registered and dispatched through the registry; reproduces emdi's documented spatial example (`eusilcA` spatial `fh` example) to a stated, discriminating tolerance shown to reject a permuted-W / `correlation="no"` defect; the permuted-W alignment test passes (a misaligned W fails); the spatial-with-out-of-sample fixture confirms OOS domains carry no MSE and are flagged point-estimate-only; the spatial+ME combination is blocked with a translated message; tests attach neither `emdi` nor `spdep`.
+
+### Phase S3 — Spatial diagnostics and selection
+
+**Scope.** Moran's I on the direct estimates and on model residuals, computed from W, with a bilingual plain-language interpretation, so a user can justify the spatial model rather than assume it. Extend Phase 4's selection-criterion family to the spatial fit (which exposes likelihood AIC/BIC as well as residual AdjR2/FH_R2 — spike D6). Method-choice UI presenting the spatial axis alongside the census/survey (ME) axis, with the spatial+ME cell blocked (Invariant 2); selection under the spatial model runs within the spatial fit.
+
+**Acceptance criteria.** Moran's I computed and validated against an independent recomputation, interpreted bilingually; selection recovers a planted spatial model on a constructed fixture with a complete, independently-verified criterion path; the spatial+ME block is asserted in the UI layer; the spatial-with-OOS fixture stays green.
+
+### Phase S4 — Report and dashboard: spatial results and out-of-sample honesty
+
+**Scope.** Invariant 1 made visible. Report (A7): spatial model output, Moran's I and its interpretation, spatial diagnostics; in-sample domains carry MSE/CV/quality class; out-of-sample spatial domains presented as point-estimate-only, explicitly labelled "no uncertainty estimate available" and excluded from CV-threshold classification; verdict-leads discipline holds for the in-sample fit. Dashboard (A8): spatial estimates in table and scatter; the flagged-domains panel gives a spatial OOS domain a distinct category ("point estimate only, no MSE") with a plain-language reason; the Phase 6 choropleth renders spatial estimates with OOS domains visually distinguished. Nowhere may an out-of-sample spatial domain be shown a CV, RRMSE, or publish verdict.
+
+**Acceptance criteria.** Report and dashboard present spatial results; out-of-sample spatial domains appear as point-estimate-only with no CV, quality class, or verdict, asserted by a fixture that checks the **absence** of that apparatus on those rows; the flagged-domains panel gives them a distinct category; the report renders on the actual WASM build.
+
+### Phase S5 — Spatial example data and bilingual guide
+
+**Scope.** A bundled, seeded spatial example dataset from the real Burkina Faso communes, with a companion version containing out-of-sample communes, plus a codebook documenting the spatial input and coordinate-quality caveat. Verify by running each through the actual pipeline that it produces what its codebook claims — including that the OOS version genuinely yields point-estimate-only domains with no MSE (demonstrated, not asserted). Guide and training-material updates (EN and FR, full parity): how to supply the spatial input; how to read Moran's I and decide whether the spatial model is warranted; and — stated prominently — that SEBLUP gives out-of-sample communes a synthetic point estimate with no uncertainty, so for a survey dominated by out-of-sample communes the FH-ME path may serve better. Flag uncertain French statistical terms for the A9 review.
+
+**Acceptance criteria.** Spatial example datasets (with and without OOS) load and run and match their codebooks, the OOS one demonstrably producing point-estimate-only domains; guide and training materials updated in both languages with the OOS limitation stated prominently; uncertain French terms flagged for A9 review. (The 359-domain dataset doubles as the S6 responsiveness fixture.)
+
+### Phase S6 — Packaging, offline re-verification, and release
+
+**Scope.** Re-export the shinylive/WASM build including the spatial code and `spdep` as a declared dependency; confirm the declared-dependency and transitive-WASM checks pass on the actual export and the full spatial path (W construction, SEBLUP fit, Moran's I, report render) runs end to end in the exported build. Rendered-responsiveness re-check at 359 domains on the actual WASM build (a real rendered-WASM number). Full offline acceptance test on the actual bundle, network off, exercising the spatial path **and** the spatial-with-OOS path end to end with zero non-loopback requests, to the Phase 8 release-gate standard. Update the offline bundle, USB distribution docs, FAO handover note, bundle-size and load-time figures, `VERSION`, and `CHANGELOG`.
+
+**Acceptance criteria.** The spatial path runs end to end in the exported WASM build; rendered responsiveness measured at 359 domains on the WASM build and acceptable; full offline acceptance passes for both the spatial and the spatial-with-OOS paths with zero non-loopback requests; bundle figures, `VERSION`, and `CHANGELOG` updated; existing suite green. This is the release gate for the spatial extension.
+
+### Review cadence
+
+After each phase, review against its acceptance criteria and record **PROCEED / PROCEED WITH CONDITIONS / DO NOT PROCEED**, exactly as the Phase 0–8 build did. Land any CLAUDE.md amendment arising from a phase before or with that phase's merge, confirming main's HEAD contains it by observed SHA.
