@@ -1,0 +1,11 @@
+Exporting application to 'deploy\_site' via shinylive::export() ...
+ℹ Loading metadata database
+✔ Loading metadata database ... done
+
+There were 33 warnings (use warnings() to see them)
+Export complete in 146.2 s.
+Exported bundle size: 176.7 MB
+Next: serve locally to verify, e.g.
+  Rscript -e "httpuv::runStaticServer('deploy\_site', port = 7654)"
+then open http://127.0.0.1:7654/ in a browser. See deploy/offline_launcher/ for the
+packaged offline launcher used in the distributed bundle.

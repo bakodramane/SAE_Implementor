@@ -1,0 +1,4 @@
+# shinylive::export() output -- large (90-150 MB) and fully reproducible
+# from deploy/export_shinylive.R. See docs/phase-8/PERFORMANCE.md.
+_site/
+*.zip
