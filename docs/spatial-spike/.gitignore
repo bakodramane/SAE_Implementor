@@ -1,0 +1,5 @@
+# Exported shinylive site for the spike app — large (~154 MB) and reproducible
+# from app/ via shinylive::export(). Not committed, matching the Phase 0
+# precedent (docs/phase-0/.gitignore).
+_site/
+_spatial_site/
