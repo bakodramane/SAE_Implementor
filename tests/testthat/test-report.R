@@ -239,3 +239,123 @@ test_that("render_plot_svg produces real <text> elements, not embedded glyph-out
   expect_true(grepl("Readable Title", svg, fixed = TRUE))
   expect_true(grepl("Readable Axis", svg, fixed = TRUE))
 })
+
+# ---- ME mode WITH out-of-sample domains (CLAUDE.md section A11 amendment) --
+#
+# This file had no ME-mode fixture at all before this test. A same-length
+# ME fixture (no out-of-sample domains) would still not close the gap: none
+# of the report's section builders recompute anything from raw domain data
+# -- the bias, efficiency, and data-summary sections only format numbers
+# already computed by run_diagnostics() -- so what this layer actually
+# needs proving is that out-of-sample rows are never miscounted or
+# misrepresented once real ones exist to miscount, and that the numbers
+# landing in the rendered HTML are exactly the diagnostics object's own
+# in-sample-only numbers, not corrupted or recomputed anew during
+# rendering.
+mk_me_oos_fixture <- function() {
+  set.seed(11)
+  m_in <- 38
+  m_out <- 12
+  m <- m_in + m_out
+  domain_id <- sprintf("D%02d", 1:m)
+  x <- stats::rnorm(m, 50, 10)
+  u <- stats::rnorm(m, 0, 10)
+  e <- stats::rnorm(m, 0, 5)
+  direct_est <- 5 + 1.5 * x + u + e
+  direct_var <- rep(25, m)
+  out_idx <- (m_in + 1):m
+  direct_est[out_idx] <- NA
+  direct_var[out_idx] <- NA
+
+  d <- data.frame(
+    domain_id = domain_id, direct_est = direct_est, direct_var = direct_var,
+    x = x, var_x = rep(2, m), stringsAsFactors = FALSE
+  )
+
+  list(
+    data = d,
+    roles = list(domain_id = "domain_id", direct_est = "direct_est", direct_var = "direct_var",
+                 n_domain = NA_character_, auxiliaries = "x"),
+    direct_var_input = "variance", direct_var_values = direct_var,
+    aux_mode = "survey", aux_variance_map = list(x = "var_x"),
+    out_of_sample = is.na(direct_est), n_in_sample = m_in, n_out_of_sample = m_out,
+    errors = list(), warnings = list(), valid = TRUE
+  )
+}
+
+test_that("build_report renders without error or warning for an ME fit with out-of-sample domains", {
+  validated <- mk_me_oos_fixture()
+  stopifnot(validated$n_out_of_sample == 12) # confirm the fixture genuinely has OOS domains
+
+  result <- fit_fh_me(validated)
+  stopifnot(isTRUE(result$converged))
+  diagnostics <- run_diagnostics(result, validated)
+
+  html <- NULL
+  expect_no_warning(html <- build_report(diagnostics, mk_meta(result), i18n, print_css = print_css))
+  expect_true(startsWith(html, "<!DOCTYPE html>"))
+})
+
+test_that("the data-summary and quality sections correctly split in-sample from out-of-sample counts for an ME fit with out-of-sample domains", {
+  validated <- mk_me_oos_fixture()
+  result <- fit_fh_me(validated)
+  stopifnot(isTRUE(result$converged))
+  diagnostics <- run_diagnostics(result, validated)
+  html <- build_report(diagnostics, mk_meta(result), i18n, print_css = print_css)
+
+  # The data-summary sentence must report 38 in-sample / 12 out-of-sample --
+  # not 50 domains counted as though all were in-sample (which is exactly
+  # what "OOS leaked into an in-sample-only count" would look like).
+  expect_true(grepl("38 in-sample domain(s), 12 out-of-sample domain(s), 50 row(s) total.", html, fixed = TRUE))
+
+  # Quality counts across all four classes must sum to exactly 50 (every
+  # domain classified once, in- or out-of-sample), matching classify_quality()
+  # applied to every domain -- not 38 (in-sample only, out-of-sample silently
+  # dropped) and not double-counted.
+  q <- diagnostics$quality
+  expect_equal(nrow(q), 50)
+  expect_equal(sum(q$out_of_sample), 12)
+})
+
+test_that("the bias and efficiency sections render the diagnostics object's own in-sample-only numbers, not a value recomputed over all domains, for an ME fit with out-of-sample domains", {
+  # THE substantive check for this layer: the report-layer analogue of the
+  # exact gamma bug. bias_diagnostic/efficiency_diagnostic are already
+  # computed from in-sample domains only inside run_diagnostics() (proven
+  # in test-diagnostics.R); this asserts the report's own formatting layer
+  # carries those exact numbers through to the rendered HTML rather than
+  # silently recomputing anything over the full 50-domain set.
+  validated <- mk_me_oos_fixture()
+  result <- fit_fh_me(validated)
+  stopifnot(isTRUE(result$converged))
+  diagnostics <- run_diagnostics(result, validated)
+  stopifnot(diagnostics$bias_diagnostic$n == 38) # the bias diagnostic's own in-sample count
+
+  html <- build_report(diagnostics, mk_meta(result), i18n, print_css = print_css)
+
+  expected_slope <- fmt_num(diagnostics$bias_diagnostic$slope, i18n)
+  expected_intercept <- fmt_num(diagnostics$bias_diagnostic$intercept, i18n)
+  expected_median_cv_reduction <- fmt_num(diagnostics$efficiency_diagnostic$median_cv_reduction, i18n, percent = TRUE)
+
+  expect_true(grepl(expected_slope, html, fixed = TRUE))
+  expect_true(grepl(expected_intercept, html, fixed = TRUE))
+  expect_true(grepl(expected_median_cv_reduction, html, fixed = TRUE))
+})
+
+test_that("out-of-sample domains are never shown with a direct estimate anywhere in the rendered report", {
+  # There is no per-domain estimates table in the report (that is the
+  # dashboard's job) -- so the concrete way an out-of-sample domain could
+  # be "shown as if it had a direct estimate" is the data-summary's direct-
+  # estimate distribution table, which must be built from in-sample values
+  # only. compute_data_summary() already restricts to in-sample rows; this
+  # confirms the number that actually lands in the rendered HTML is that
+  # in-sample-only figure, and the standing disclaimer sentence is present.
+  validated <- mk_me_oos_fixture()
+  result <- fit_fh_me(validated)
+  stopifnot(isTRUE(result$converged))
+  diagnostics <- run_diagnostics(result, validated)
+  html <- build_report(diagnostics, mk_meta(result), i18n, print_css = print_css)
+
+  expected_mean <- fmt_num(diagnostics$data_summary$direct_est_summary$mean, i18n)
+  expect_true(grepl(expected_mean, html, fixed = TRUE))
+  expect_true(grepl("Out-of-sample domains rest entirely on the model", html, fixed = TRUE))
+})

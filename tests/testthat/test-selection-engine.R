@@ -337,3 +337,114 @@ test_that("criterion_is_better orders AIC-family criteria ascending and adjr2 de
   expect_false(criterion_is_better(0.6, 0.8, "adjr2"))
   expect_false(criterion_is_better(NA_real_, 10, "caic"))
 })
+
+# ---- ME mode WITH out-of-sample domains (CLAUDE.md section A11 amendment) --
+#
+# Every ME fixture above -- mk_me_divergence_fixture() included -- has
+# `out_of_sample = rep(FALSE, m)`. That is precisely the pattern that hid
+# the Phase 5 gamma-subset diagnostics bug: an ME fit's internal tables can
+# differ in length between "every domain" and "in-sample domains only", and
+# a same-length fixture can never expose a bug in code that is supposed to
+# subset one to the other, because there is nothing to subset away. This
+# fixture genuinely has 12 out-of-sample domains (missing direct_est) so
+# that in-sample-only computations actually have fewer rows than the full
+# domain set, empirically verified (not assumed) below.
+mk_me_oos_fixture <- function() {
+  set.seed(11)
+  m_in <- 38
+  m_out <- 12
+  m <- m_in + m_out
+  domain_id <- sprintf("D%02d", 1:m)
+  x_true1 <- stats::rnorm(m, 50, 10)
+  x_true2 <- stats::rnorm(m, 20, 5) # candidate auxiliary with no real effect below
+  u <- stats::rnorm(m, 0, 10)
+  e <- stats::rnorm(m, 0, 5)
+  direct_est <- 5 + 1.5 * x_true1 + u + e
+  direct_var <- rep(25, m)
+  out_idx <- (m_in + 1):m
+  direct_est[out_idx] <- NA
+  direct_var[out_idx] <- NA
+
+  data <- data.frame(
+    domain_id = domain_id, direct_est = direct_est, direct_var = direct_var,
+    x_true1 = x_true1, x_true2 = x_true2, var_true1 = rep(2, m), var_true2 = rep(1.5, m),
+    stringsAsFactors = FALSE
+  )
+
+  list(
+    data = data,
+    roles = list(
+      domain_id = "domain_id", direct_est = "direct_est", direct_var = "direct_var",
+      n_domain = NA_character_, auxiliaries = c("x_true1", "x_true2")
+    ),
+    direct_var_input = "variance", direct_var_values = direct_var,
+    aux_mode = "survey",
+    aux_variance_map = list(x_true1 = "var_true1", x_true2 = "var_true2"),
+    out_of_sample = is.na(direct_est), n_in_sample = m_in, n_out_of_sample = m_out,
+    errors = list(), warnings = list(), valid = TRUE
+  )
+}
+
+test_that("select_auxiliaries completes and returns a valid model in ME mode with out-of-sample domains present", {
+  validated <- mk_me_oos_fixture()
+  stopifnot(validated$n_out_of_sample == 12) # confirm the fixture genuinely has OOS domains
+
+  res <- select_auxiliaries(validated, "fh_me", criterion = "caic", search = "forward")
+  expect_true(res$converged)
+  expect_true(length(res$auxiliaries) >= 1)
+  expect_true(isTRUE(res$result$converged))
+
+  # The final model must genuinely have predicted the out-of-sample domains
+  # synthetically, not merely "not crashed" -- a direct estimate for none of
+  # them, a model estimate for all of them.
+  oos_est <- res$result$estimates[res$result$estimates$out_of_sample, ]
+  expect_equal(nrow(oos_est), 12)
+  expect_true(all(is.na(oos_est$direct_est)))
+  expect_false(anyNA(oos_est$model_est))
+})
+
+test_that("residual_based_criterion is computed from in-sample domains only, not the full domain set, in ME mode with out-of-sample domains present", {
+  # THE substantive check for this layer: the selection-layer analogue of
+  # the exact gamma bug. If the criterion were ever computed over a vector
+  # that silently included (or recycled against) the 12 out-of-sample rows,
+  # this independent recomputation -- built from first principles, not by
+  # calling residual_based_criterion() itself -- would disagree with it.
+  validated <- mk_me_oos_fixture()
+  candidate <- fit_candidate(validated, "fh_me", c("x_true1", "x_true2"))
+  stopifnot(isTRUE(candidate$converged))
+
+  fit <- candidate$emdi_fit
+  response_var <- as.character(fit$fixed[[2]])
+  combined <- fit$framework$combined_data
+  in_sample_rows <- !is.na(combined[[response_var]])
+
+  # The full combined_data table genuinely contains all 50 domains, and
+  # only 38 of them are in-sample -- proving this fixture actually
+  # exercises a length mismatch, not merely resembling one.
+  expect_equal(nrow(combined), 50)
+  expect_equal(sum(in_sample_rows), 38)
+  expect_length(fit$model$fitted, 38)
+
+  direct_in_sample <- as.numeric(combined[[response_var]][in_sample_rows])
+  fitted_vals <- as.numeric(fit$model$fitted)
+  n <- length(direct_in_sample)
+  rss <- sum((direct_in_sample - fitted_vals)^2)
+  k <- nrow(candidate$coefficients) + 1L
+  expected_aic <- n * log(rss / n) + 2 * k
+
+  expect_no_warning(actual_aic <- residual_based_criterion(candidate, "aic"))
+  expect_equal(actual_aic, expected_aic, tolerance = 1e-8)
+  expect_equal(n, validated$n_in_sample)
+})
+
+test_that("force-include and force-exclude are respected under ME mode with out-of-sample domains present", {
+  validated <- mk_me_oos_fixture()
+
+  res_include <- select_auxiliaries(validated, "fh_me", criterion = "caic", search = "forward", force_include = "x_true2")
+  expect_true(res_include$converged)
+  expect_true("x_true2" %in% res_include$auxiliaries)
+
+  res_exclude <- select_auxiliaries(validated, "fh_me", criterion = "caic", search = "forward", force_exclude = "x_true2")
+  expect_true(res_exclude$converged)
+  expect_false("x_true2" %in% res_exclude$auxiliaries)
+})
