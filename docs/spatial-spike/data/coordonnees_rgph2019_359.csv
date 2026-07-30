@@ -1,0 +1,360 @@
+﻿code_region,region,code_province,province,code_commune,commune,est_arrondissement,longitude,latitude,source_coord,methode,qualite_appariement,nom_source,source_url,controle_requis,licence_source
+1,BOUCLE DU MOUHOUN,13,KOSSI,1301,BARANI,False,-3.8899,13.1691,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Barani,,False,CC BY 4.0
+1,BOUCLE DU MOUHOUN,13,KOSSI,1302,BOMBOROKUY,False,-3.9560578,13.0070052,OpenStreetMap/Nominatim,geocodage_commune_nominatim,F_commune_nominatim,"Bomborokuy, Kossi, Boucle du Mouhoun, Burkina Faso",,True,ODbL / attribution OpenStreetMap
+1,BOUCLE DU MOUHOUN,13,KOSSI,1303,BOURASSO,False,-3.71667,12.63333,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Bourasso,,False,CC BY 4.0
+1,BOUCLE DU MOUHOUN,13,KOSSI,1304,DJIBASSO,False,-4.1563,13.1221,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Djibasso,,False,CC BY 4.0
+1,BOUCLE DU MOUHOUN,13,KOSSI,1305,DOKUY,False,-4.107,12.55034,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Dokui,,False,CC BY 4.0
+1,BOUCLE DU MOUHOUN,13,KOSSI,1306,DOUMBALA,False,-4.1705,12.9093,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Doumbara,,False,CC BY 4.0
+1,BOUCLE DU MOUHOUN,13,KOSSI,1307,KOMBORI,False,-3.9403,13.4359,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Kombori,,False,CC BY 4.0
+1,BOUCLE DU MOUHOUN,13,KOSSI,1308,MADOUBA,False,-4.3273646,13.1064261,OpenStreetMap/Nominatim,geocodage_commune_nominatim,F_commune_nominatim,"Madouba, Kossi, Boucle du Mouhoun, Burkina Faso",,True,ODbL / attribution OpenStreetMap
+1,BOUCLE DU MOUHOUN,13,KOSSI,1309,NOUNA,False,-3.86305,12.72939,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Nouna,,False,CC BY 4.0
+1,BOUCLE DU MOUHOUN,13,KOSSI,1310,SONO,False,-3.4932,12.82577,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Sono,,False,CC BY 4.0
+1,BOUCLE DU MOUHOUN,15,MOUHOUN,1501,BONDOKUY,False,-3.7520539,11.8669555,OpenStreetMap/Nominatim,geocodage_commune_nominatim,F_commune_nominatim,"Bondokuy, Mouhoun, Boucle du Mouhoun, Burkina Faso",,True,ODbL / attribution OpenStreetMap
+1,BOUCLE DU MOUHOUN,15,MOUHOUN,1502,DEDOUGOU,False,-3.46075,12.4636,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Dédougou,,False,CC BY 4.0
+1,BOUCLE DU MOUHOUN,15,MOUHOUN,1503,DOUROULA,False,-3.29963,12.58407,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Douroula,,False,CC BY 4.0
+1,BOUCLE DU MOUHOUN,15,MOUHOUN,1504,KONA,False,-3.42708,12.06864,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Kona,,False,CC BY 4.0
+1,BOUCLE DU MOUHOUN,15,MOUHOUN,1505,OUARKOYE,False,-3.66897,12.08991,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Ouarkoye,,False,CC BY 4.0
+1,BOUCLE DU MOUHOUN,15,MOUHOUN,1506,SAFANE,False,-3.22621,12.13202,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Safané,,False,CC BY 4.0
+1,BOUCLE DU MOUHOUN,15,MOUHOUN,1507,TCHERIBA,False,-3.07906,12.26206,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Tchériba,,False,CC BY 4.0
+1,BOUCLE DU MOUHOUN,27,SOUROU,2701,DI,False,-3.4151,13.169,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Di,,False,CC BY 4.0
+1,BOUCLE DU MOUHOUN,27,SOUROU,2702,GOMBORO,False,-2.77637,13.48457,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Gomboro,,False,CC BY 4.0
+1,BOUCLE DU MOUHOUN,27,SOUROU,2703,KASSOUM,False,-3.3024,13.0788,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Kassoum,,False,CC BY 4.0
+1,BOUCLE DU MOUHOUN,27,SOUROU,2704,KIEMBARA,False,-2.73111,13.23953,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Kiembara,,False,CC BY 4.0
+1,BOUCLE DU MOUHOUN,27,SOUROU,2705,LANFIERA,False,-3.40877,12.98333,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Lanfiéra,,False,CC BY 4.0
+1,BOUCLE DU MOUHOUN,27,SOUROU,2706,LANKOUE,False,-2.58355,13.24588,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Lankoé,,False,CC BY 4.0
+1,BOUCLE DU MOUHOUN,27,SOUROU,2707,TOENI,False,-3.2008,13.37993,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Toéni,,False,CC BY 4.0
+1,BOUCLE DU MOUHOUN,27,SOUROU,2708,TOUGAN,False,-3.06939,13.07237,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Tougan,,False,CC BY 4.0
+1,BOUCLE DU MOUHOUN,31,BALE,3101,BAGASSI,False,-3.3,11.75,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Bagassi,,False,CC BY 4.0
+1,BOUCLE DU MOUHOUN,31,BALE,3102,BANA,False,-3.38333,11.91667,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Bana,,False,CC BY 4.0
+1,BOUCLE DU MOUHOUN,31,BALE,3103,BOROMO,False,-2.93006,11.74542,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Boromo,,False,CC BY 4.0
+1,BOUCLE DU MOUHOUN,31,BALE,3104,FARA,False,-2.76797,11.52941,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Fara Department,,False,CC BY 4.0
+1,BOUCLE DU MOUHOUN,31,BALE,3105,OURY,False,-3.04052,11.96896,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Ouri,,False,CC BY 4.0
+1,BOUCLE DU MOUHOUN,31,BALE,3106,PA,False,-3.95,12.66667,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Pa,,False,CC BY 4.0
+1,BOUCLE DU MOUHOUN,31,BALE,3107,POMPOI,False,-3.23366,11.8562,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Pompoï,,False,CC BY 4.0
+1,BOUCLE DU MOUHOUN,31,BALE,3108,POURA,False,-2.7536,11.61961,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Poura,,False,CC BY 4.0
+1,BOUCLE DU MOUHOUN,31,BALE,3109,SIBY,False,-2.97877,11.85458,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Sibi,,False,CC BY 4.0
+1,BOUCLE DU MOUHOUN,31,BALE,3110,YAHO,False,-3.55,11.8,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Haho,,False,CC BY 4.0
+1,BOUCLE DU MOUHOUN,32,BANWA,3201,BALAVE,False,-4.15681,12.37588,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Balavé,,False,CC BY 4.0
+1,BOUCLE DU MOUHOUN,32,BANWA,3202,KOUKA,False,-4.33785,11.89822,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Kouka,,False,CC BY 4.0
+1,BOUCLE DU MOUHOUN,32,BANWA,3203,SAMI,False,-4.5526,12.1,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Sami,,False,CC BY 4.0
+1,BOUCLE DU MOUHOUN,32,BANWA,3204,SANABA,False,-3.81108,12.40877,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Sanaba,,False,CC BY 4.0
+1,BOUCLE DU MOUHOUN,32,BANWA,3205,SOLENZO,False,-4.08477,12.17423,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Solenzo,,False,CC BY 4.0
+1,BOUCLE DU MOUHOUN,32,BANWA,3206,TANSILA,False,-4.39037,12.41996,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Tassila,,False,CC BY 4.0
+1,BOUCLE DU MOUHOUN,40,NAYALA,4001,GASSAN,False,-3.20165,12.81831,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Gassan,,False,CC BY 4.0
+1,BOUCLE DU MOUHOUN,40,NAYALA,4002,GOSSINA,False,-2.867,12.51754,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Gossina,,False,CC BY 4.0
+1,BOUCLE DU MOUHOUN,40,NAYALA,4003,KOUGNY,False,-3.0662843,12.7071284,OpenStreetMap/Nominatim,geocodage_commune_nominatim,F_commune_nominatim,"Kougny, Nayala, Boucle du Mouhoun, Burkina Faso",,True,ODbL / attribution OpenStreetMap
+1,BOUCLE DU MOUHOUN,40,NAYALA,4004,TOMA,False,-2.89879,12.75844,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Toma,,False,CC BY 4.0
+1,BOUCLE DU MOUHOUN,40,NAYALA,4005,YABA,False,-2.85713,12.87029,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Yaba,,False,CC BY 4.0
+1,BOUCLE DU MOUHOUN,40,NAYALA,4006,YE,False,-3.11667,12.6,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Yé,,False,CC BY 4.0
+2,CASCADES,6,COMOE,601,BANFORA,False,-4.75285,10.64064,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Banfora,,False,CC BY 4.0
+2,CASCADES,6,COMOE,602,BEREGADOUGOU,False,-4.73512,10.76858,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Bérégadougou,,False,CC BY 4.0
+2,CASCADES,6,COMOE,603,MANGODARA,False,-4.3576,9.90238,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Mangodara,,False,CC BY 4.0
+2,CASCADES,6,COMOE,604,MOUSSODOUGOU,False,-4.9368,10.83201,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Moussodougou,,False,CC BY 4.0
+2,CASCADES,6,COMOE,605,NIANGOLOKO,False,-4.91667,10.28333,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Niangoloko,,False,CC BY 4.0
+2,CASCADES,6,COMOE,606,OUO,False,-3.84589,10.40002,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Ouro,,False,CC BY 4.0
+2,CASCADES,6,COMOE,607,SIDERADOUGOU,False,-4.25305,10.67585,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Sidéradougou,,False,CC BY 4.0
+2,CASCADES,6,COMOE,608,SOUBAKANIEDOUGOU,False,-5.00378,10.47451,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Soubakaniédougou,,False,CC BY 4.0
+2,CASCADES,6,COMOE,609,TIEFORA,False,-4.55124,10.63039,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Tiéfora,,False,CC BY 4.0
+2,CASCADES,38,LERABA,3801,DAKORO,False,-5.15,10.46667,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Dakoro,,False,CC BY 4.0
+2,CASCADES,38,LERABA,3802,DOUNA,False,-5.11667,10.61667,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Douna,,False,CC BY 4.0
+2,CASCADES,38,LERABA,3803,KANKALABA,False,-5.28333,10.75,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Kankalaba,,False,CC BY 4.0
+2,CASCADES,38,LERABA,3804,LOUMANA,False,-5.35,10.58333,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Loumana,,False,CC BY 4.0
+2,CASCADES,38,LERABA,3805,NIANKORODOUGOU,False,-5.3,10.45,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Niankorodougou,,False,CC BY 4.0
+2,CASCADES,38,LERABA,3806,OUELENI,False,-5.35,10.85,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Ouéléni,,False,CC BY 4.0
+2,CASCADES,38,LERABA,3807,SINDOU,False,-5.16667,10.66667,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Sindou,,False,CC BY 4.0
+2,CASCADES,38,LERABA,3808,WOLONKOTO,False,-4.97215,10.67632,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Wolonkoto,,False,CC BY 4.0
+3,CENTRE,11,KADIOGO,1101,ARRONDISSEMENT 1,True,-1.51111,12.36702,OpenStreetMap / point web contrôlé,point_representatif_arrondissement,G_point_representatif_a_valider,Koulouba (point représentatif de l'arrondissement 1),https://mapcarta.com/36146912,True,OpenStreetMap ODbL / source dérivée
+3,CENTRE,11,KADIOGO,1102,ARRONDISSEMENT 2,True,-1.54027,12.37933,OpenStreetMap / point web contrôlé,point_representatif_arrondissement,G_point_representatif_a_valider,Ouidi (point représentatif de l'arrondissement 2),https://mapcarta.com/36146706,True,OpenStreetMap ODbL / source dérivée
+3,CENTRE,11,KADIOGO,1103,ARRONDISSEMENT 3,True,-1.57693,12.38987,OpenStreetMap / point web contrôlé,point_representatif_arrondissement,G_point_representatif_a_valider,Tampouy (point représentatif de l'arrondissement 3),https://mapcarta.com/17055798,True,OpenStreetMap ODbL / source dérivée
+3,CENTRE,11,KADIOGO,1104,ARRONDISSEMENT 4,True,-1.53289,12.39896,OpenStreetMap / point web contrôlé,point_representatif_arrondissement,G_point_representatif_a_valider,Tanghin (point représentatif de l'arrondissement 4),https://mapcarta.com/17055650,True,OpenStreetMap ODbL / source dérivée
+3,CENTRE,11,KADIOGO,1105,ARRONDISSEMENT 5,True,-1.4889509,12.3521875,OpenStreetMap / point web contrôlé,mairie_arrondissement,G_point_administratif_a_valider,Mairie de l'arrondissement 5 de Ouagadougou,https://bf.near-place.com/mairie-arrondissement-5-ouagadougou,True,OpenStreetMap ODbL / source dérivée
+3,CENTRE,11,KADIOGO,1106,ARRONDISSEMENT 6,True,-1.56503,12.33815,OpenStreetMap / point web contrôlé,point_representatif_arrondissement,G_point_representatif_a_valider,Pissy (point représentatif de l'arrondissement 6),https://mapcarta.com/17058632,True,OpenStreetMap ODbL / source dérivée
+3,CENTRE,11,KADIOGO,1107,ARRONDISSEMENT 7,True,-1.59374,12.31785,OpenStreetMap / point web contrôlé,point_representatif_arrondissement,G_point_representatif_a_valider,Sandogo (point représentatif de l'arrondissement 7),https://mapcarta.com/17057594,True,OpenStreetMap ODbL / source dérivée
+3,CENTRE,11,KADIOGO,1108,ARRONDISSEMENT 8,True,-1.65728,12.41104,OpenStreetMap / point web contrôlé,point_representatif_arrondissement,G_point_representatif_a_valider,Bassinko (point représentatif de l'arrondissement 8),https://mapcarta.com/N9214406931,True,OpenStreetMap ODbL / source dérivée
+3,CENTRE,11,KADIOGO,1109,ARRONDISSEMENT 9,True,-1.5689174,12.3930691,OpenStreetMap/Nominatim,point_representatif_arrondissement_nominatim,E_arrondissement_nominatim,"Mairie de l'arrondissement numéro 9 (Sig-Nonghin), Rue de la Solidarité, Tampouy, Ouagadougou, Kadiogo, Centre, Burkina Faso",,False,ODbL / attribution OpenStreetMap
+3,CENTRE,11,KADIOGO,1110,ARRONDISSEMENT 10,True,-1.4651215,12.370786,OpenStreetMap/Nominatim,point_representatif_arrondissement_nominatim,E_arrondissement_nominatim,"Mairie de l'arrondissement 10, Rue 28.263, Tabtenga, Ouagadougou, Kadiogo, Centre, Burkina Faso",,False,ODbL / attribution OpenStreetMap
+3,CENTRE,11,KADIOGO,1111,ARRONDISSEMENT 11,True,-1.457629,12.3200745,OpenStreetMap/Nominatim,point_representatif_arrondissement_nominatim,E_arrondissement_nominatim,"Mairie de l'arrondissement 11, 30.935, Ouagadougou, Kadiogo, Centre, Burkina Faso",,False,ODbL / attribution OpenStreetMap
+3,CENTRE,11,KADIOGO,1112,ARRONDISSEMENT 12,True,-1.4798983,12.2800006,OpenStreetMap/Nominatim,point_representatif_arrondissement_nominatim,E_arrondissement_nominatim,"Mairie de l'arrondissement 12, N 5, Karpalin, Ouagadougou, Kadiogo, Centre, Burkina Faso",,True,ODbL / attribution OpenStreetMap
+3,CENTRE,11,KADIOGO,1113,KOMKI-IPALA,False,-1.79131,12.18279,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Komki-Ipala,,False,CC BY 4.0
+3,CENTRE,11,KADIOGO,1114,KOMSILGA,False,-1.63379,12.18653,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Komsilga,,False,CC BY 4.0
+3,CENTRE,11,KADIOGO,1115,KOUBRI,False,-1.40662,12.19785,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Koubri,,False,CC BY 4.0
+3,CENTRE,11,KADIOGO,1116,PABRE,False,-1.58631,12.52147,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Pabré,,False,CC BY 4.0
+3,CENTRE,11,KADIOGO,1117,SAABA,False,-1.41468,12.37136,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Saaba,,False,CC BY 4.0
+3,CENTRE,11,KADIOGO,1118,TANGHIN DASSOURI,False,-1.71704,12.27256,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Tanghin-Dassouri,,False,CC BY 4.0
+4,CENTRE - EST,4,BOULGOU,401,BAGRE,False,-0.51695,11.4824,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Bagre,,False,CC BY 4.0
+4,CENTRE - EST,4,BOULGOU,402,BANE,False,-0.29866,11.55713,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Bané,,False,CC BY 4.0
+4,CENTRE - EST,4,BOULGOU,403,BEGUEDO,False,-0.73389,11.78083,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Béguédo,,False,CC BY 4.0
+4,CENTRE - EST,4,BOULGOU,404,BISSIGA,False,-0.53333,12.43333,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Bissiga,,False,CC BY 4.0
+4,CENTRE - EST,4,BOULGOU,405,BITTOU,False,-0.30611,11.25806,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Bittou,,False,CC BY 4.0
+4,CENTRE - EST,4,BOULGOU,406,BOUSSOUMA,False,-0.7,11.7,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Boussouma,,False,CC BY 4.0
+4,CENTRE - EST,4,BOULGOU,407,GARANGO,False,-0.55056,11.8,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Garango,,False,CC BY 4.0
+4,CENTRE - EST,4,BOULGOU,408,KOMTOEGA,False,-0.67944,11.82556,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Komtoéga,,False,CC BY 4.0
+4,CENTRE - EST,4,BOULGOU,409,NIAOGO,False,-0.23333,12.13333,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Niaogo,,False,CC BY 4.0
+4,CENTRE - EST,4,BOULGOU,410,TENKODOGO,False,-0.37184,11.78442,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Tenkodogo,,False,CC BY 4.0
+4,CENTRE - EST,4,BOULGOU,411,ZABRE,False,-0.63222,11.1825,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Zabré,,False,CC BY 4.0
+4,CENTRE - EST,4,BOULGOU,412,ZOAGA,False,-0.59028,11.03806,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Zoaga,,False,CC BY 4.0
+4,CENTRE - EST,4,BOULGOU,413,ZONSE,False,-0.615,11.37,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Zonsé,,False,CC BY 4.0
+4,CENTRE - EST,14,KOURITENGA,1401,ANDEMTENGA,False,-0.30917,12.32417,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Andemtenga,,False,CC BY 4.0
+4,CENTRE - EST,14,KOURITENGA,1402,BASKOURE,False,-0.243,12.17,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Baskouré,,False,CC BY 4.0
+4,CENTRE - EST,14,KOURITENGA,1403,DIALGAYE,False,-0.37611,11.96444,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Dialgaye,,False,CC BY 4.0
+4,CENTRE - EST,14,KOURITENGA,1404,GOUNGHIN,False,-0.0583651,12.1573578,OpenStreetMap/Nominatim,geocodage_commune_nominatim,F_commune_nominatim,"Gounghin, Kouritenga, Centre-Est, Burkina Faso",,True,ODbL / attribution OpenStreetMap
+4,CENTRE - EST,14,KOURITENGA,1405,KANDO,False,-0.49528,12.34306,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Kando,,False,CC BY 4.0
+4,CENTRE - EST,14,KOURITENGA,1406,KOUPELA,False,-0.35103,12.17864,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Koupéla,,False,CC BY 4.0
+4,CENTRE - EST,14,KOURITENGA,1407,POUYTENGA,False,-0.42565,12.25162,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Pouytenga,,False,CC BY 4.0
+4,CENTRE - EST,14,KOURITENGA,1408,TENSOBENTENGA,False,-0.26667,12.0,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Tensobtenga,,False,CC BY 4.0
+4,CENTRE - EST,14,KOURITENGA,1409,YARGO,False,-0.28333,12.06667,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Yargo,,False,CC BY 4.0
+4,CENTRE - EST,36,KOULPELOGO,3601,COMIN-YANGA,False,0.13694,11.69972,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Komin-Yanga,,False,CC BY 4.0
+4,CENTRE - EST,36,KOULPELOGO,3602,DOURTENGA,False,-0.023,11.588,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Dourtenga,,False,CC BY 4.0
+4,CENTRE - EST,36,KOULPELOGO,3603,LALGAYE,False,-0.05816,11.583,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Lalgay,,False,CC BY 4.0
+4,CENTRE - EST,36,KOULPELOGO,3604,OUARGAYE,False,0.05886,11.50202,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Ouargaye,,False,CC BY 4.0
+4,CENTRE - EST,36,KOULPELOGO,3605,SANGA,False,0.16043,11.17859,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Sanga,,False,CC BY 4.0
+4,CENTRE - EST,36,KOULPELOGO,3606,SOUDOUGUI,False,0.32361,11.20167,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Soudougui,,False,CC BY 4.0
+4,CENTRE - EST,36,KOULPELOGO,3607,YARGATENGA,False,0.00528,11.2125,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Yargatenga,,False,CC BY 4.0
+4,CENTRE - EST,36,KOULPELOGO,3608,YONDE,False,0.14667,11.49472,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Yondé,,False,CC BY 4.0
+5,CENTRE-NORD,1,BAM,101,BOURZANGA,False,-1.54611,13.67806,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Bourzanga,,False,CC BY 4.0
+5,CENTRE-NORD,1,BAM,102,GUIBARE,False,-1.60364,13.09738,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Guibaré,,False,CC BY 4.0
+5,CENTRE-NORD,1,BAM,103,KONGOUSSI,False,-1.53472,13.32583,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Kongoussi,,False,CC BY 4.0
+5,CENTRE-NORD,1,BAM,105,ROLLO,False,-1.70583,13.59944,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Rollo,,False,CC BY 4.0
+5,CENTRE-NORD,1,BAM,106,ROUKO,False,-1.63112,13.21366,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Rouko,,False,CC BY 4.0
+5,CENTRE-NORD,1,BAM,107,SABCE,False,-1.52167,13.19778,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Sabsé,,False,CC BY 4.0
+5,CENTRE-NORD,1,BAM,108,TIKARE,False,-1.72611,13.29139,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Tikaré,,False,CC BY 4.0
+5,CENTRE-NORD,17,NAMENTENGA,1701,BOALA,False,-0.7,12.88333,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Boala,,False,CC BY 4.0
+5,CENTRE-NORD,17,NAMENTENGA,1702,BOULSA,False,-0.57469,12.66664,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Boulsa,,False,CC BY 4.0
+5,CENTRE-NORD,17,NAMENTENGA,1703,BOUROUM,False,-0.64947,13.61033,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Bouroum,,False,CC BY 4.0
+5,CENTRE-NORD,17,NAMENTENGA,1704,DARGO,False,-0.28494,12.71571,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Dargo,,False,CC BY 4.0
+5,CENTRE-NORD,17,NAMENTENGA,1705,NAGBINGOU,False,-0.4676,13.55244,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Nagbingou,,False,CC BY 4.0
+5,CENTRE-NORD,17,NAMENTENGA,1706,TOUGOURI,False,-0.5225,13.31639,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Tougouri,,False,CC BY 4.0
+5,CENTRE-NORD,17,NAMENTENGA,1707,YALGO,False,-0.85,12.93333,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Yalgo,,False,CC BY 4.0
+5,CENTRE-NORD,17,NAMENTENGA,1708,ZEGUEDEGUIN,False,-0.45499,12.95735,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Zéguédéguen,,False,CC BY 4.0
+5,CENTRE-NORD,23,SANMATENGA,2302,BOUSSOUMA,False,-1.0819,12.91069,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Boussouma,,False,CC BY 4.0
+5,CENTRE-NORD,23,SANMATENGA,2304,KAYA,False,-1.08368,13.0883,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Kaya,,False,CC BY 4.0
+5,CENTRE-NORD,23,SANMATENGA,2305,KORSIMORO,False,-1.06737,12.82506,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Korsimoro,,False,CC BY 4.0
+5,CENTRE-NORD,23,SANMATENGA,2306,MANE,False,-1.34434,12.98836,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Mané,,False,CC BY 4.0
+5,CENTRE-NORD,23,SANMATENGA,2309,PIBAORE,False,-0.80811,12.89441,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Pibaoré,,False,CC BY 4.0
+5,CENTRE-NORD,23,SANMATENGA,2310,PISSILA,False,-0.8225,13.16417,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Pissila,,False,CC BY 4.0
+5,CENTRE-NORD,23,SANMATENGA,2311,ZIGA,False,-0.83311,12.61075,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Ziga,,False,CC BY 4.0
+6,CENTRE-OUEST,5,BOULKIEMDE,501,BINGO,False,-1.8348,12.30092,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Bingo,,False,CC BY 4.0
+6,CENTRE-OUEST,5,BOULKIEMDE,502,IMASGHO,False,-2.3010918,12.4698446,OpenStreetMap/Nominatim,geocodage_commune_nominatim,F_commune_nominatim,"Imasgho, Boulkiemdé, Centre-Ouest, Burkina Faso",,True,ODbL / attribution OpenStreetMap
+6,CENTRE-OUEST,5,BOULKIEMDE,503,KINDI,False,-2.03279,12.4386,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Kindi,,False,CC BY 4.0
+6,CENTRE-OUEST,5,BOULKIEMDE,504,KOKOLOKO,False,-1.87017,12.1966,OpenStreetMap / point web contrôlé,mairie_commune,H_correction_toponymique_a_valider,Mairie de Kokologho (KOKOLOKO dans la liste RGPH),https://mapcarta.com/N8393469424,True,OpenStreetMap ODbL / source dérivée
+6,CENTRE-OUEST,5,BOULKIEMDE,505,KOUDOUGOU,False,-2.36694,12.25188,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Koudougou,,False,CC BY 4.0
+6,CENTRE-OUEST,5,BOULKIEMDE,506,NANDIALA,False,-2.16667,12.33333,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Nandiala,,False,CC BY 4.0
+6,CENTRE-OUEST,5,BOULKIEMDE,507,NANORO,False,-2.19375,12.68662,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Nanoro,,False,CC BY 4.0
+6,CENTRE-OUEST,5,BOULKIEMDE,508,PELLA,False,-2.03333,12.58333,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Pèlla,,False,CC BY 4.0
+6,CENTRE-OUEST,5,BOULKIEMDE,509,POA,False,-2.1,12.21667,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Poa,,False,CC BY 4.0
+6,CENTRE-OUEST,5,BOULKIEMDE,510,RAMONGO,False,-2.23263,12.21604,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Ramongo,,False,CC BY 4.0
+6,CENTRE-OUEST,5,BOULKIEMDE,511,SABOU,False,-2.23333,12.06667,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Sabou,,False,CC BY 4.0
+6,CENTRE-OUEST,5,BOULKIEMDE,512,SIGLE,False,-1.88775,12.55618,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Siglé,,False,CC BY 4.0
+6,CENTRE-OUEST,5,BOULKIEMDE,513,SOAW,False,-2.1746283,12.5217743,OpenStreetMap/Nominatim,geocodage_commune_nominatim,F_commune_nominatim,"Soaw, Boulkiemdé, Centre-Ouest, Burkina Faso",,True,ODbL / attribution OpenStreetMap
+6,CENTRE-OUEST,5,BOULKIEMDE,514,SOURGOU,False,-2.28333,12.13333,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Sourgou,,False,CC BY 4.0
+6,CENTRE-OUEST,5,BOULKIEMDE,515,THYOU,False,-2.19869,11.95523,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Tiou,,False,CC BY 4.0
+6,CENTRE-OUEST,22,SANGUIE,2201,DASSA,False,-2.6875,12.45033,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Dassa,,False,CC BY 4.0
+6,CENTRE-OUEST,22,SANGUIE,2202,DIDYR,False,-2.62193,12.56042,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Didyir,,False,CC BY 4.0
+6,CENTRE-OUEST,22,SANGUIE,2203,GODYR,False,-2.6239,12.69835,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Godyir,,False,CC BY 4.0
+6,CENTRE-OUEST,22,SANGUIE,2204,KORDIE,False,-2.37028,12.59276,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Kordié,,False,CC BY 4.0
+6,CENTRE-OUEST,22,SANGUIE,2205,KYON,False,-2.57226,12.27971,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Kyon,,False,CC BY 4.0
+6,CENTRE-OUEST,22,SANGUIE,2206,POUNI,False,-2.55,11.96667,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Pouni,,False,CC BY 4.0
+6,CENTRE-OUEST,22,SANGUIE,2207,REO,False,-2.47094,12.31963,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Réo,,False,CC BY 4.0
+6,CENTRE-OUEST,22,SANGUIE,2208,TENADO,False,-2.59737,12.19276,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Tenado,,False,CC BY 4.0
+6,CENTRE-OUEST,22,SANGUIE,2209,ZAMO,False,-2.71667,12.01667,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Zamo,,False,CC BY 4.0
+6,CENTRE-OUEST,22,SANGUIE,2210,ZAWARA,False,-2.58333,11.78333,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Zawara,,False,CC BY 4.0
+6,CENTRE-OUEST,25,SISSILI,2501,BIEHA,False,-1.82139,11.06,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Biéha,,False,CC BY 4.0
+6,CENTRE-OUEST,25,SISSILI,2502,BOURA,False,-2.50196,11.04282,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Boura,,False,CC BY 4.0
+6,CENTRE-OUEST,25,SISSILI,2503,LEO,False,-2.10654,11.10033,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Léo,,False,CC BY 4.0
+6,CENTRE-OUEST,25,SISSILI,2504,NEBIELIANAYOU,False,-2.36667,11.9,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Nébiélianayou,,False,CC BY 4.0
+6,CENTRE-OUEST,25,SISSILI,2505,NIABOURI,False,-2.63987,11.26536,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Niabouri,,False,CC BY 4.0
+6,CENTRE-OUEST,25,SISSILI,2506,SILLY,False,-2.49673,11.60327,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Silli,,False,CC BY 4.0
+6,CENTRE-OUEST,25,SISSILI,2507,TO,False,-2.22548,11.44379,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Tô,,False,CC BY 4.0
+6,CENTRE-OUEST,44,ZIRO,4401,BAKATA,False,-1.84972,11.76694,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Bagafa,,False,CC BY 4.0
+6,CENTRE-OUEST,44,ZIRO,4402,BOUGNOUNOU,False,-2.10043,11.83173,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Bougnounou,,False,CC BY 4.0
+6,CENTRE-OUEST,44,ZIRO,4403,CASSOU,False,-2.0464,11.58235,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Kassou,,False,CC BY 4.0
+6,CENTRE-OUEST,44,ZIRO,4404,DALO,False,-2.08333,11.73333,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Dalo,,False,CC BY 4.0
+6,CENTRE-OUEST,44,ZIRO,4405,GAO,False,-2.17777,11.64967,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Gao,,False,CC BY 4.0
+6,CENTRE-OUEST,44,ZIRO,4406,SAPOUY,False,-1.77361,11.55444,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Sapouy,,False,CC BY 4.0
+7,CENTRE-SUD,2,BAZEGA,201,DOULOUGOU,False,-1.46056,11.98944,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Doulougou,,False,CC BY 4.0
+7,CENTRE-SUD,2,BAZEGA,202,GAONGO,False,-1.16455,12.00414,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Gaongo,,False,CC BY 4.0
+7,CENTRE-SUD,2,BAZEGA,203,IPELCE,False,-1.6154118,11.8808679,OpenStreetMap/Nominatim,geocodage_commune_nominatim,F_commune_nominatim,"Ipelcé, Bazèga, Centre-Sud, Burkina Faso",,True,ODbL / attribution OpenStreetMap
+7,CENTRE-SUD,2,BAZEGA,204,KAYAO,False,-1.8419,12.01295,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Kayao,,False,CC BY 4.0
+7,CENTRE-SUD,2,BAZEGA,205,KOMBISSIRI,False,-1.33644,12.06884,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Kombissiri,,False,CC BY 4.0
+7,CENTRE-SUD,2,BAZEGA,206,SAPONE,False,-1.60491,12.05356,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Saponé,,False,CC BY 4.0
+7,CENTRE-SUD,2,BAZEGA,207,TOECE,False,-1.26639,11.83,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Toessé,,False,CC BY 4.0
+7,CENTRE-SUD,16,NAHOURI,1601,GUIARO,False,-1.37722,11.36889,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Guiaro,,False,CC BY 4.0
+7,CENTRE-SUD,16,NAHOURI,1602,PÔ,False,-1.145,11.16972,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Pô,,False,CC BY 4.0
+7,CENTRE-SUD,16,NAHOURI,1603,TIEBELE,False,-0.96556,11.09722,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Tiébélé,,False,CC BY 4.0
+7,CENTRE-SUD,16,NAHOURI,1604,ZECCO,False,-0.85,11.03333,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Zécco,,False,CC BY 4.0
+7,CENTRE-SUD,16,NAHOURI,1605,ZIOU,False,-0.77917,11.03611,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Ziou,,False,CC BY 4.0
+7,CENTRE-SUD,30,ZOUNDWEOGO,3001,BERE,False,-1.15,11.83333,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Béré,,False,CC BY 4.0
+7,CENTRE-SUD,30,ZOUNDWEOGO,3002,BINDE,False,-1.09444,11.75417,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Bindé,,False,CC BY 4.0
+7,CENTRE-SUD,30,ZOUNDWEOGO,3003,GOGO,False,-0.96167,11.56083,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Gogo,,False,CC BY 4.0
+7,CENTRE-SUD,30,ZOUNDWEOGO,3004,GOMBOUSSOUGOU,False,-0.77278,11.42611,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Gomboussougou,,False,CC BY 4.0
+7,CENTRE-SUD,30,ZOUNDWEOGO,3005,GUIBA,False,-1.1750105,11.6287401,OpenStreetMap/Nominatim,geocodage_commune_nominatim,F_commune_nominatim,"Guiba, Zoundwéogo, Centre-Sud, Burkina Faso",,True,ODbL / attribution OpenStreetMap
+7,CENTRE-SUD,30,ZOUNDWEOGO,3006,MANGA,False,-1.06977,11.66496,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Manga,,False,CC BY 4.0
+7,CENTRE-SUD,30,ZOUNDWEOGO,3007,NOBERE,False,-1.20444,11.55806,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Nobéré,,False,CC BY 4.0
+8,EST,8,GNAGNA,801,BILANGA,False,-0.02438,12.54652,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Bilanga,,False,CC BY 4.0
+8,EST,8,GNAGNA,802,BOGANDE,False,-0.14661,12.97711,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Bogandé,,False,CC BY 4.0
+8,EST,8,GNAGNA,803,COALLA,False,-0.136292,13.407188,OpenStreetMap/Nominatim,geocodage_commune_nominatim,F_commune_nominatim,"Coalla, Gnagna, Est, Burkina Faso",,True,ODbL / attribution OpenStreetMap
+8,EST,8,GNAGNA,804,LIPTOUGOU,False,0.32095,13.17451,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Liptougou,,False,CC BY 4.0
+8,EST,8,GNAGNA,805,MANI,False,-0.21306,13.25833,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Mani,,False,CC BY 4.0
+8,EST,8,GNAGNA,806,PIELA,False,-0.13112,12.70965,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Piéla,,False,CC BY 4.0
+8,EST,8,GNAGNA,807,THION,False,-0.31495,13.06475,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Thion,,False,CC BY 4.0
+8,EST,9,GOURMA,901,DIABO,False,-0.03333,12.01667,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Diabo,,False,CC BY 4.0
+8,EST,9,GOURMA,902,DIAPANGOU,False,0.18083,12.11389,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Diapangou,,False,CC BY 4.0
+8,EST,9,GOURMA,903,FADA N'GOURMA,False,0.35843,12.06157,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Fada N'gourma,,False,CC BY 4.0
+8,EST,9,GOURMA,904,MATIACOALI,False,0.9605988,12.2585413,OpenStreetMap/Nominatim,geocodage_commune_nominatim,F_commune_nominatim,"Matiacoali, Gourma, Est, Burkina Faso",,True,ODbL / attribution OpenStreetMap
+8,EST,9,GOURMA,905,TIBGA,False,0.0575,12.16917,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Tibga,,False,CC BY 4.0
+8,EST,9,GOURMA,906,YAMBA,False,0.33864,12.29745,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Yanmba,,False,CC BY 4.0
+8,EST,28,TAPOA,2801,BOTOU,False,0.15361,12.41778,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Botou,,False,CC BY 4.0
+8,EST,28,TAPOA,2802,DIAPAGA,False,1.78835,12.0729,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Diapaga,,False,CC BY 4.0
+8,EST,28,TAPOA,2803,KANTCHARI,False,1.51162,12.47558,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Kantchari,,False,CC BY 4.0
+8,EST,28,TAPOA,2804,LOGOBOU,False,1.66806,11.63361,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Logobou,,False,CC BY 4.0
+8,EST,28,TAPOA,2805,NAMOUNOU,False,1.69917,11.86056,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Namounou,,False,CC BY 4.0
+8,EST,28,TAPOA,2806,PARTIAGA,False,2.01186,12.61083,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Partiaga,,False,CC BY 4.0
+8,EST,28,TAPOA,2807,TAMBAGA,False,1.74167,11.79583,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Tambarga,,False,CC BY 4.0
+8,EST,28,TAPOA,2808,TANSARGA,False,1.86694,11.87528,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Tansarga,,False,CC BY 4.0
+8,EST,34,KOMANDJOARI,3401,BARTIBOUGOU,False,0.8,12.88333,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Bartibougou,,False,CC BY 4.0
+8,EST,34,KOMANDJOARI,3402,FOUTOURI,False,1.05049,12.72295,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Foutouri,,False,CC BY 4.0
+8,EST,34,KOMANDJOARI,3403,GAYERI,False,0.49314,12.64824,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Gayéri,,False,CC BY 4.0
+8,EST,35,KOMPIENGA,3501,KOMPIENGA,False,0.72365,11.08169,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Kompienga,,False,CC BY 4.0
+8,EST,35,KOMPIENGA,3502,MADJOARI,False,1.25083,11.47639,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Madjoari,,False,CC BY 4.0
+8,EST,35,KOMPIENGA,3503,PAMA,False,0.7075,11.24972,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Pama,,False,CC BY 4.0
+9,HAUTS-BASSINS,10,HOUET,1001,ARRONDISSEMENT N 1,True,-4.29265,11.16993,OpenStreetMap / point web contrôlé,point_administratif_arrondissement,G_point_administratif_a_valider,"Ancienne mairie de l'arrondissement 1, près du Théâtre de l'Amitié",https://bf.geoview.info/theatre_de_lamitie%2C737615077n,True,OpenStreetMap ODbL / source dérivée
+9,HAUTS-BASSINS,10,HOUET,1002,ARRONDISSEMENT N 2,True,-4.29658,11.19934,OpenStreetMap / point web contrôlé,mairie_arrondissement,G_point_administratif_a_valider,Mairie de Colma / arrondissement 2,https://mapcarta.com/N4534464890,True,OpenStreetMap ODbL / source dérivée
+9,HAUTS-BASSINS,10,HOUET,1003,ARRONDISSEMENT N 3,True,-4.28035,11.20476,OpenStreetMap / point web contrôlé,point_representatif_arrondissement,G_point_representatif_a_valider,"Dogona, siège de l'arrondissement 3",https://mapcarta.com/17067968,True,OpenStreetMap ODbL / source dérivée
+9,HAUTS-BASSINS,10,HOUET,1004,ARRONDISSEMENT N 4,True,-4.254406,11.174054,OpenStreetMap / point web contrôlé,mairie_arrondissement,G_point_administratif_a_valider,Mairie de l'arrondissement 4 de Bobo-Dioulasso,https://www.openstreetmap.org/?mlat=11.174054&mlon=-4.254406#map=18/11.174054/-4.254406,True,OpenStreetMap ODbL / source dérivée
+9,HAUTS-BASSINS,10,HOUET,1005,ARRONDISSEMENT N 5,True,-4.27936,11.16206,OpenStreetMap / point web contrôlé,mairie_arrondissement,G_point_administratif_a_valider,Mairie de l'arrondissement 5 de Bobo-Dioulasso,https://bf.geoview.info/mairie_de_larrondissement_5%2C1270461778n,True,OpenStreetMap ODbL / source dérivée
+9,HAUTS-BASSINS,10,HOUET,1006,ARRONDISSEMENT N 6,True,-4.30801,11.18748,OpenStreetMap / point web contrôlé,point_representatif_arrondissement,G_point_representatif_a_valider,"Accart-ville, point représentatif de l'arrondissement 6",https://mapcarta.com/N3461377955,True,OpenStreetMap ODbL / source dérivée
+9,HAUTS-BASSINS,10,HOUET,1007,ARRONDISSEMENT N 7,True,-4.34392,11.17918,OpenStreetMap / point web contrôlé,point_representatif_arrondissement,G_point_representatif_a_valider,"Marché de Belle-Ville, point représentatif de l'arrondissement 7",https://mapcarta.com/N8857651863,True,OpenStreetMap ODbL / source dérivée
+9,HAUTS-BASSINS,10,HOUET,1008,BAMA,False,-4.42175,11.37865,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Bama,,False,CC BY 4.0
+9,HAUTS-BASSINS,10,HOUET,1009,DANDE,False,-4.5611,11.58479,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Dandé,,False,CC BY 4.0
+9,HAUTS-BASSINS,10,HOUET,1010,FARAMANA,False,-4.67162,12.04923,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Faramana,,False,CC BY 4.0
+9,HAUTS-BASSINS,10,HOUET,1011,FO,False,-4.51707,11.88454,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Fô,,False,CC BY 4.0
+9,HAUTS-BASSINS,10,HOUET,1012,KARANKASSO SAMBLA,False,-4.64608,11.22605,OpenStreetMap / point web contrôlé,chef_lieu_commune,H_correction_toponymique_a_valider,Karangasso-Sambla,https://mapcarta.com/N3914096745,True,OpenStreetMap ODbL / source dérivée
+9,HAUTS-BASSINS,10,HOUET,1013,KARANKASSO-VIGUE,False,-3.93604,10.87968,OpenStreetMap / point web contrôlé,chef_lieu_commune,H_correction_toponymique_a_valider,Karangasso-Vigué,https://mapcarta.com/N3914096746,True,OpenStreetMap ODbL / source dérivée
+9,HAUTS-BASSINS,10,HOUET,1014,KOUNDOUGOU,False,-4.50851,11.72244,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Koundougou,,False,CC BY 4.0
+9,HAUTS-BASSINS,10,HOUET,1015,LENA,False,-3.9,11.3,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Léna,,False,CC BY 4.0
+9,HAUTS-BASSINS,10,HOUET,1016,PADEMA,False,-4.2618028,11.641261,OpenStreetMap/Nominatim,geocodage_commune_nominatim,F_commune_nominatim,"Padéma, Houet, Hauts-Bassins, Burkina Faso",,True,ODbL / attribution OpenStreetMap
+9,HAUTS-BASSINS,10,HOUET,1017,PENI,False,-4.47184,10.94925,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Peni,,False,CC BY 4.0
+9,HAUTS-BASSINS,10,HOUET,1018,SATIRI,False,-4.03454,11.43382,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Satiri,,False,CC BY 4.0
+9,HAUTS-BASSINS,10,HOUET,1019,TOUSSIANA,False,-4.61667,10.83333,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Touziana,,False,CC BY 4.0
+9,HAUTS-BASSINS,12,KENEDOUGOU,1201,BANZON,False,-4.79952,11.32668,GeoNames,localite_ou_chef_lieu_geonames,C_flou_province,Banzo,,True,CC BY 4.0
+9,HAUTS-BASSINS,12,KENEDOUGOU,1202,DJIGOUERA,False,-4.91416,11.17227,GeoNames,localite_ou_chef_lieu_geonames,C_flou_province,Digouéra,,True,CC BY 4.0
+9,HAUTS-BASSINS,12,KENEDOUGOU,1203,KANGALA,False,-5.25,10.96667,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Kangala,,False,CC BY 4.0
+9,HAUTS-BASSINS,12,KENEDOUGOU,1204,KAYAN,False,-4.73785,11.8297,GeoNames,localite_ou_chef_lieu_geonames,C_flou_province,Kaya,,True,CC BY 4.0
+9,HAUTS-BASSINS,12,KENEDOUGOU,1205,KOLOKO,False,-5.31078,11.0815,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Koloko,,False,CC BY 4.0
+9,HAUTS-BASSINS,12,KENEDOUGOU,1206,KOURIGNON,False,-4.8073115,10.9772629,OpenStreetMap/Nominatim,geocodage_commune_nominatim,F_commune_nominatim,"Kourinion, Kénédougou, Hauts-Bassins, Burkina Faso",,True,ODbL / attribution OpenStreetMap
+9,HAUTS-BASSINS,12,KENEDOUGOU,1207,KOUROUMA,False,-4.80097,11.61715,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Kourouma,,False,CC BY 4.0
+9,HAUTS-BASSINS,12,KENEDOUGOU,1208,MOROLABA,False,-5.01919,11.90111,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Ngorolaba,,False,CC BY 4.0
+9,HAUTS-BASSINS,12,KENEDOUGOU,1209,N'DOROLA,False,-4.8181526,11.7661625,OpenStreetMap/Nominatim,geocodage_commune_nominatim,F_commune_nominatim,"N'dorola, Kénédougou, Hauts-Bassins, Burkina Faso",,True,ODbL / attribution OpenStreetMap
+9,HAUTS-BASSINS,12,KENEDOUGOU,1210,ORODARA,False,-4.91885,10.98115,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Orodara,,False,CC BY 4.0
+9,HAUTS-BASSINS,12,KENEDOUGOU,1211,SAMOGOHIRI,False,-5.1188146,10.9307267,OpenStreetMap/Nominatim,geocodage_commune_nominatim,F_commune_nominatim,"Samogohiri, Kénédougou, Hauts-Bassins, Burkina Faso",,True,ODbL / attribution OpenStreetMap
+9,HAUTS-BASSINS,12,KENEDOUGOU,1212,SAMOROGOUAN,False,-4.93882,11.39249,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Samorogouan,,False,CC BY 4.0
+9,HAUTS-BASSINS,12,KENEDOUGOU,1213,SINDO,False,-5.1830582,11.5410251,OpenStreetMap/Nominatim,geocodage_commune_nominatim,F_commune_nominatim,"Sindo, Kénédougou, Hauts-Bassins, Burkina Faso",,True,ODbL / attribution OpenStreetMap
+9,HAUTS-BASSINS,42,TUY,4201,BEKUY,False,-3.88333,11.63333,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Békuy,,False,CC BY 4.0
+9,HAUTS-BASSINS,42,TUY,4202,BEREBA,False,-3.67843,11.6281,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Béréba,,False,CC BY 4.0
+9,HAUTS-BASSINS,42,TUY,4203,BONY,False,-4.3277357,11.1963348,OpenStreetMap/Nominatim,geocodage_commune_nominatim,F_commune_nominatim,"Université Nazi bony Campus 22, Avénue Maurice Yameogo, Bobo-Dioulasso, Houet, Hauts-Bassins, Burkina Faso",,True,ODbL / attribution OpenStreetMap
+9,HAUTS-BASSINS,42,TUY,4204,FOUNZAN,False,-3.22941,11.45196,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Founzan,,False,CC BY 4.0
+9,HAUTS-BASSINS,42,TUY,4205,HOUNDE,False,-3.51667,11.5,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Houndé,,False,CC BY 4.0
+9,HAUTS-BASSINS,42,TUY,4206,KOTI,False,-3.05,11.4,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Koti,,False,CC BY 4.0
+9,HAUTS-BASSINS,42,TUY,4207,KOUMBIA,False,-3.69542,11.23562,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Koumbia,,False,CC BY 4.0
+10,NORD,20,PASSORE,2001,ARBOLE,False,-2.0184664,12.8269825,OpenStreetMap/Nominatim,geocodage_commune_nominatim,F_commune_nominatim,"Arbollé, Passoré, Nord, Burkina Faso",,True,ODbL / attribution OpenStreetMap
+10,NORD,20,PASSORE,2002,BAGARE,False,-2.6,12.91667,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Bagaré,,False,CC BY 4.0
+10,NORD,20,PASSORE,2003,BOKIN,False,-1.79028,13.00806,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Boken,,False,CC BY 4.0
+10,NORD,20,PASSORE,2004,GOMPONSOM,False,-2.1763,13.02135,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Gomponsom,,False,CC BY 4.0
+10,NORD,20,PASSORE,2005,KIRSI,False,-1.93778,13.04028,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Kirsi,,False,CC BY 4.0
+10,NORD,20,PASSORE,2006,LA-TODIN,False,-2.45724,12.90066,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,La Toden,,False,CC BY 4.0
+10,NORD,20,PASSORE,2007,PILIMPIKOU,False,-2.26667,12.71667,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Pilimpikou,,False,CC BY 4.0
+10,NORD,20,PASSORE,2008,SAMBA,False,-2.28174,13.02512,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Samba,,False,CC BY 4.0
+10,NORD,20,PASSORE,2009,YAKO,False,-2.26075,12.9591,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Yako,,False,CC BY 4.0
+10,NORD,29,YATENGA,2901,BARGA,False,-2.26085,13.79116,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Barga,,False,CC BY 4.0
+10,NORD,29,YATENGA,2902,KAIN,False,-2.75877,14.04405,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Ka I-n,,False,CC BY 4.0
+10,NORD,29,YATENGA,2903,KALSAKA,False,-1.97944,13.18083,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Kalsaka,,False,CC BY 4.0
+10,NORD,29,YATENGA,2904,KOSSOUKA,False,-1.90435,13.36436,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Kossouka,,False,CC BY 4.0
+10,NORD,29,YATENGA,2905,KOUMBRI,False,-2.41123,13.84694,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Koumbri,,False,CC BY 4.0
+10,NORD,29,YATENGA,2906,NAMISSIGUIMA,False,-2.21892,13.59468,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Namissiguima,,False,CC BY 4.0
+10,NORD,29,YATENGA,2907,OUAHIGOUYA,False,-2.41786,13.5769,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Ouahigouya,,False,CC BY 4.0
+10,NORD,29,YATENGA,2908,OULA,False,-2.32595,13.48605,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Oula,,False,CC BY 4.0
+10,NORD,29,YATENGA,2909,RAMBO,False,-2.11149,13.60245,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Rambo,,False,CC BY 4.0
+10,NORD,29,YATENGA,2910,SEGUENEGA,False,-1.96694,13.44167,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Séguénéga,,False,CC BY 4.0
+10,NORD,29,YATENGA,2911,TANGAYE,False,-2.54689,13.54009,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Tangaye,,False,CC BY 4.0
+10,NORD,29,YATENGA,2912,THIOU,False,-2.66373,13.80632,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Tiou,,False,CC BY 4.0
+10,NORD,29,YATENGA,2913,ZOGORE,False,-2.59244,13.40169,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Zogoré,,False,CC BY 4.0
+10,NORD,39,LOROUM,3901,BANH,False,-2.70945,13.79265,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Banh,,False,CC BY 4.0
+10,NORD,39,LOROUM,3902,OUINDIGUI,False,-2.01627,13.75716,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Ouindigui,,False,CC BY 4.0
+10,NORD,39,LOROUM,3903,SOLLE,False,-2.1202334,14.1245078,OpenStreetMap/Nominatim,geocodage_commune_nominatim,F_commune_nominatim,"Sollé-Foulbé, Loroum, Nord, Burkina Faso",,True,ODbL / attribution OpenStreetMap
+10,NORD,39,LOROUM,3904,TITAO,False,-2.06667,13.76667,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Titao,,False,CC BY 4.0
+10,NORD,45,ZONDOMA,4501,BASSI,False,-2.24533,13.32522,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Bassi,,False,CC BY 4.0
+10,NORD,45,ZONDOMA,4502,BOUSSOU,False,-2.56516,13.02538,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Boussouma,,False,CC BY 4.0
+10,NORD,45,ZONDOMA,4503,GOURCY,False,-2.35893,13.20776,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Gourcy,,False,CC BY 4.0
+10,NORD,45,ZONDOMA,4504,LEBA,False,-2.34764,13.3857,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Léba,,False,CC BY 4.0
+10,NORD,45,ZONDOMA,4505,TOUGO,False,-2.12037,13.20136,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Tougo,,False,CC BY 4.0
+11,PLATEAU CENTRAL,7,GANZOURGOU,701,BOUDRY,False,-0.73333,12.21667,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Boudri,,False,CC BY 4.0
+11,PLATEAU CENTRAL,7,GANZOURGOU,702,KOGHO,False,-0.66956,12.65226,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Kogo,,False,CC BY 4.0
+11,PLATEAU CENTRAL,7,GANZOURGOU,703,MEGUET,False,-0.71667,12.41667,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Méguet,,False,CC BY 4.0
+11,PLATEAU CENTRAL,7,GANZOURGOU,704,MOGTEDO,False,-0.83722,12.28444,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Mogtédo,,False,CC BY 4.0
+11,PLATEAU CENTRAL,7,GANZOURGOU,705,SALOGO,False,-0.61488,12.44219,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Salogo,,False,CC BY 4.0
+11,PLATEAU CENTRAL,7,GANZOURGOU,706,ZAM,False,-0.83189,12.33959,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Zam,,False,CC BY 4.0
+11,PLATEAU CENTRAL,7,GANZOURGOU,707,ZORGHO,False,-0.61527,12.24922,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Zorgo,,False,CC BY 4.0
+11,PLATEAU CENTRAL,7,GANZOURGOU,708,ZOUNGOU,False,-0.53169,12.14441,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Zoungou,,False,CC BY 4.0
+11,PLATEAU CENTRAL,18,OUBRITENGA,1801,ABSOUYA,False,-1.05426,12.6406,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Absouya,,False,CC BY 4.0
+11,PLATEAU CENTRAL,18,OUBRITENGA,1802,DAPELOGO,False,-1.53907,12.67274,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Dapélogo,,False,CC BY 4.0
+11,PLATEAU CENTRAL,18,OUBRITENGA,1803,LOUMBILA,False,-1.3734,12.51863,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Loumbila,,False,CC BY 4.0
+11,PLATEAU CENTRAL,18,OUBRITENGA,1804,NAGREONGO,False,-1.20129,12.47847,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Nagréongo,,False,CC BY 4.0
+11,PLATEAU CENTRAL,18,OUBRITENGA,1805,OURGOU-MANEGA,False,-1.5077,12.77994,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Ourgou-Manéga,,False,CC BY 4.0
+11,PLATEAU CENTRAL,18,OUBRITENGA,1806,ZINIARE,False,-1.29753,12.58236,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Ziniaré,,False,CC BY 4.0
+11,PLATEAU CENTRAL,18,OUBRITENGA,1807,ZITENGA,False,-1.30989,12.74846,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Zitenga,,False,CC BY 4.0
+11,PLATEAU CENTRAL,37,KOURWEOGO,3701,BOUSSE,False,-1.89515,12.66121,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Boussé,,False,CC BY 4.0
+11,PLATEAU CENTRAL,37,KOURWEOGO,3702,LAYE,False,-1.77684,12.53118,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Laye,,False,CC BY 4.0
+11,PLATEAU CENTRAL,37,KOURWEOGO,3703,NIOU,False,-1.93376,12.76975,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Niou,,False,CC BY 4.0
+11,PLATEAU CENTRAL,37,KOURWEOGO,3704,SOURGOUBILA,False,-1.80644,12.41462,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Sourgoubila,,False,CC BY 4.0
+11,PLATEAU CENTRAL,37,KOURWEOGO,3705,TOEGHIN,False,-1.72763,12.8159,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Toéghin,,False,CC BY 4.0
+12,SAHEL,19,OUDALAN,1901,DEOU,False,-0.71901,14.60084,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Déou,,False,CC BY 4.0
+12,SAHEL,19,OUDALAN,1902,GOROM-GOROM,False,-0.23468,14.4429,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Gorom-Gorom,,False,CC BY 4.0
+12,SAHEL,19,OUDALAN,1903,MARKOYE,False,0.03611,14.64333,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Markoye,,False,CC BY 4.0
+12,SAHEL,19,OUDALAN,1904,OURSI,False,-0.46033,14.67553,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Oursi,,False,CC BY 4.0
+12,SAHEL,19,OUDALAN,1905,TIN-AKOFF,False,-0.16335,14.96549,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Tin-Akoff,,False,CC BY 4.0
+12,SAHEL,24,SENO,2401,BANI,False,-0.17222,13.72139,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Bani,,False,CC BY 4.0
+12,SAHEL,24,SENO,2402,DORI,False,-0.03333,14.03326,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Dori,,False,CC BY 4.0
+12,SAHEL,24,SENO,2403,FALAGOUNTOU,False,0.18398,14.36909,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Falagountou,,False,CC BY 4.0
+12,SAHEL,24,SENO,2404,GORGADJI,False,-0.5195,14.03279,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Gorgadji,,False,CC BY 4.0
+12,SAHEL,24,SENO,2405,SAMPELGA,False,0.21985,13.75028,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Sampèlga,,False,CC BY 4.0
+12,SAHEL,24,SENO,2406,SEYTENGA,False,0.30956,13.97197,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Sitenga,,False,CC BY 4.0
+12,SAHEL,26,SOUM,2601,ARBINDA,False,-0.86537,14.22963,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Aribinda,,False,CC BY 4.0
+12,SAHEL,26,SOUM,2602,BARABOULE,False,-1.85314,14.20655,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Baraboulé,,False,CC BY 4.0
+12,SAHEL,26,SOUM,2603,DIGUEL,False,-1.88644,14.43656,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Diguél,,False,CC BY 4.0
+12,SAHEL,26,SOUM,2604,DJIBO,False,-1.62665,14.09864,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Djibo,,False,CC BY 4.0
+12,SAHEL,26,SOUM,2605,KELBO,False,-1.16084,13.86584,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Kèlbo Foulcés,,False,CC BY 4.0
+12,SAHEL,26,SOUM,2607,NASSOUMBOU,False,-1.5507,14.4089,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Nassoumbou,,False,CC BY 4.0
+12,SAHEL,26,SOUM,2608,POBE-MENGAO,False,-1.76556,13.89972,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Pobé Mengao,,False,CC BY 4.0
+12,SAHEL,26,SOUM,2609,TONGOMAYEL,False,-1.48171,14.06637,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Tongomayel,,False,CC BY 4.0
+12,SAHEL,43,YAGHA,4303,SEBBA,False,0.53044,13.43641,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Sebba,,False,CC BY 4.0
+12,SAHEL,43,YAGHA,4304,SOLHAN,False,0.45352,13.38238,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Solna,,False,CC BY 4.0
+12,SAHEL,43,YAGHA,4305,TANKOUGOUNADIE,False,0.73575,13.56203,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Tankogonadye,,False,CC BY 4.0
+12,SAHEL,43,YAGHA,4306,TITABE,False,0.43235,13.77274,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Titabé,,False,CC BY 4.0
+13,SUD-OUEST,3,BOUGOURIBA,301,BONDIGUI,False,-3.48333,10.91667,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Bondigui,,False,CC BY 4.0
+13,SUD-OUEST,3,BOUGOURIBA,302,DIEBOUGOU,False,-3.24967,10.96209,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Diébougou,,False,CC BY 4.0
+13,SUD-OUEST,3,BOUGOURIBA,303,DOLO,False,-3.402,10.866,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Dolo,,False,CC BY 4.0
+13,SUD-OUEST,3,BOUGOURIBA,304,IOLONIORO,False,-3.5818401,10.729045,OpenStreetMap/Nominatim,geocodage_commune_nominatim,F_commune_nominatim,"Iolonioro, Bougouriba, Sud-Ouest, Burkina Faso",,True,ODbL / attribution OpenStreetMap
+13,SUD-OUEST,3,BOUGOURIBA,305,TIANKOURA,False,-3.25588,10.76634,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Tiankoura,,False,CC BY 4.0
+13,SUD-OUEST,21,PONI,2101,BOUROUM-BOUROUM,False,-3.23333,10.53333,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Bouroum Bouroum,,False,CC BY 4.0
+13,SUD-OUEST,21,PONI,2102,BOUSSERA,False,-3.01667,10.33333,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Bouséra,,False,CC BY 4.0
+13,SUD-OUEST,21,PONI,2103,DJIGOUE,False,-3.81667,10.05,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Djigoué,,False,CC BY 4.0
+13,SUD-OUEST,21,PONI,2104,GAOUA,False,-3.18202,10.33137,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Gaoua,,False,CC BY 4.0
+13,SUD-OUEST,21,PONI,2105,GBOMBLORA,False,-2.9537519,10.1832984,OpenStreetMap/Nominatim,geocodage_commune_nominatim,F_commune_nominatim,"Gbomblora, Poni, Sud-Ouest, Burkina Faso",,True,ODbL / attribution OpenStreetMap
+13,SUD-OUEST,21,PONI,2106,KAMPTI,False,-3.45425,10.14641,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Kampti,,False,CC BY 4.0
+13,SUD-OUEST,21,PONI,2107,LOROPENI,False,-3.52974,10.29935,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Loropéni,,False,CC BY 4.0
+13,SUD-OUEST,21,PONI,2108,MALBA,False,-2.98333,10.46667,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Malba,,False,CC BY 4.0
+13,SUD-OUEST,21,PONI,2109,NAKO,False,-3.05686,10.63529,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Nako,,False,CC BY 4.0
+13,SUD-OUEST,21,PONI,2110,PERIGBAN,False,-3.35,10.23333,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Périgban,,False,CC BY 4.0
+13,SUD-OUEST,33,IOBA,3301,DANO,False,-3.05784,11.1464,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Dano,,False,CC BY 4.0
+13,SUD-OUEST,33,IOBA,3302,DISSIN,False,-2.91802,10.94317,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Dissin,,False,CC BY 4.0
+13,SUD-OUEST,33,IOBA,3303,GUEGUERE,False,-3.18333,11.13333,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Guéguéré,,False,CC BY 4.0
+13,SUD-OUEST,33,IOBA,3304,KOPER,False,-2.9,11.06667,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Koper,,False,CC BY 4.0
+13,SUD-OUEST,33,IOBA,3305,NIEGO,False,-2.69869,11.11471,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Niégo,,False,CC BY 4.0
+13,SUD-OUEST,33,IOBA,3306,ORONKUA,False,-3.1,11.28333,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Oronkua,,False,CC BY 4.0
+13,SUD-OUEST,33,IOBA,3307,OUESSA,False,-2.78857,11.04542,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Wessa,,False,CC BY 4.0
+13,SUD-OUEST,33,IOBA,3308,ZAMBO,False,-2.99475,10.81062,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Zambo,,False,CC BY 4.0
+13,SUD-OUEST,41,NOUMBIEL,4101,BATIE,False,-2.91667,9.88333,GeoNames,localite_ou_chef_lieu_geonames,A_exact_province,Batié,,False,CC BY 4.0
+13,SUD-OUEST,41,NOUMBIEL,4102,BOUSSOUKOULA,False,-3.1,9.83333,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Boussoukoula,,False,CC BY 4.0
+13,SUD-OUEST,41,NOUMBIEL,4103,KPUERE,False,-2.78333,9.45,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Kpuéré,,False,CC BY 4.0
+13,SUD-OUEST,41,NOUMBIEL,4104,LEGMOIN,False,-2.90372,10.14735,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Lègmoin,,False,CC BY 4.0
+13,SUD-OUEST,41,NOUMBIEL,4105,MIDEBDO,False,-3.13333,9.98333,GeoNames,localite_ou_chef_lieu_geonames,B_exact_region,Midèbdo,,False,CC BY 4.0
