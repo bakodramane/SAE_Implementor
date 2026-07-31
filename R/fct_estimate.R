@@ -10,11 +10,21 @@
 #'   than an absolute value because `sigmau2`'s raw scale depends entirely
 #'   on the response variable's units), `standard_variance_methods` (the
 #'   `emdi::fh()` `method` values exposed for the standard model per A5.1,
-#'   excluding the robust variants A5.4 puts out of scope for v1), and
+#'   excluding the robust variants A5.4 puts out of scope for v1),
+#'   `spatial_variance_methods` (the subset `emdi::fh()` actually accepts
+#'   when `correlation = "spatial"` -- verified empirically, Phase S2,
+#'   `docs/SEBLUP-PLAN.md`: `emdi` refuses the adjusted Li-Lahiri/
+#'   Yoshimori-Lahiri variants (`amrl`/`ampl`/`amrl_yl`/`ampl_yl`) for the
+#'   spatial model with an explicit guard -- *"For the adjusted variance
+#'   estimation methods, it is not possible to incorporate a correlation
+#'   structure... only 'reml' and 'ml' variance estimation methods are
+#'   allowed"* -- so this is deliberately a narrower list than
+#'   `standard_variance_methods`, not an oversight), and
 #'   `default_variance_method`.
 sae_estimation_config <- list(
   sigmau2_collapse_ratio = 1e-4,
   standard_variance_methods = c("reml", "ml", "amrl", "ampl", "amrl_yl", "ampl_yl"),
+  spatial_variance_methods = c("reml", "ml"),
   default_variance_method = "reml"
 )
 
