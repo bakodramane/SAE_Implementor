@@ -51,6 +51,12 @@ ui <- function(request) {
       title = i18n$t("Method"), value = "method",
       tagList(mod_method_ui("method", i18n), mod_validate_ui("validate", i18n))
     ),
+    # Phase S1 (docs/SEBLUP-PLAN.md): spatial input is a data-contract
+    # extension, not yet a mode choice -- it only builds and validates the
+    # spatial weights matrix W. It does not gate any other tab, and no
+    # spatial estimation runs yet (Phase S2). Placed after Method/Validate
+    # (needs the resolved domain_id set) and before Auxiliary selection.
+    nav_panel(title = i18n$t("Spatial input (optional)"), value = "spatial", mod_spatial_ui("spatial", i18n)),
     nav_panel(title = i18n$t("Auxiliary selection"), value = "selection", mod_selection_ui("selection", i18n)),
     nav_panel(title = i18n$t("Estimation"), value = "estimate", mod_estimate_ui("estimate", i18n)),
     nav_panel(title = i18n$t("Diagnostics and report"), value = "diagnostics", mod_diagnostics_ui("diagnostics", i18n)),
@@ -83,6 +89,13 @@ server <- function(input, output, session) {
   # validated is the Phase 2 intake pipeline's end product: NULL until
   # required roles are mapped, otherwise the full validate_data() result.
   validated <- mod_validate_server("validate", i18n, parsed, mapping, method)
+
+  # spatial is Phase S1's end product (docs/SEBLUP-PLAN.md): NULL until the
+  # spatial input is complete enough to validate, otherwise
+  # validate_spatial_input()'s result (errors/warnings/valid, and, when
+  # valid, W keyed to domain_id). Not yet consumed anywhere -- Phase S2
+  # (SEBLUP estimator registration) is its first reader.
+  spatial <- mod_spatial_server("spatial", i18n, validated)
 
   # selected is the Phase 4 selection core's end product: NULL until the
   # user runs selection, otherwise select_auxiliaries_with_contrast()'s
