@@ -29,16 +29,54 @@ published_tolerance <- 1e-4
 # combine_data()'s row order -- it carries no domain-keyed dimnames at all.
 # That is precisely the fragile-by-position input Invariant 3 exists to
 # guard against, so this helper makes the keying explicit (attaching the
-# real domain identifiers, in the same order the published example already
-# relies on) rather than changing any value, producing a domain_id-keyed W
-# equivalent to what a real user's coordinates/precomputed-W upload would
-# produce.
+# real domain identifiers) rather than changing any value, producing a
+# domain_id-keyed W equivalent to what a real user's coordinates/
+# precomputed-W upload would produce.
+#
+# LOCALE-INVARIANT ANCHORING (CLAUDE.md section A5.5). The keying below is
+# deliberately NOT combined_data$Domain. A CI failure (RSPM noble vs a
+# Windows dev machine) traced the published-example and permuted-W tests
+# both moving in lockstep to the same root cause: emdi::combine_data() is
+# implemented via base merge(..., all = TRUE), which sorts its result by
+# the Domain join key using the process's LC_COLLATE locale. Domain is a
+# factor of accented, hyphenated Austrian district names (e.g.
+# "Bruck-Muerzzuschlag" vs "Bruck an der Leitha"), and that pair's
+# collation order genuinely differs across locales -- verified directly by
+# forcing LC_COLLATE to several values on one machine and observing
+# combine_data()'s row order change. Keying eusilcA_prox's dimnames to
+# combined_data$Domain therefore silently relabels the SAME matrix
+# differently per environment, which is Invariant 3's exact failure shape,
+# introduced by this fixture rather than by the dispatch path (production
+# code in R/fct_fh_spatial.R and R/utils_spatial.R is unaffected: it never
+# sorts, it only match()es by identifier).
+#
+# ?eusilcA_prox documents the true, fixed correspondence: "the
+# row-standardized proximities between the domains of the eusilcA_smpAgg
+# data set" -- i.e. keyed to eusilcA_smpAgg$Domain's own stored row order,
+# not to any runtime merge. Verified empirically before relying on it: (1)
+# eusilcA_smpAgg$Domain's raw stored order is identical to
+# eusilcA_popAgg$Domain's raw stored order, which is in turn identical to
+# levels(eusilcA_popAgg$Domain) -- all three fixed at .rda serialisation
+# time, unaffected by locale, since reading a factor back deserialises its
+# levels rather than recomputing them; (2) keying w_keyed to
+# eusilcA_smpAgg$Domain and running fit_fh_spatial() reproduces the
+# IDENTICAL coefficients and spatial correlation under four distinct
+# LC_COLLATE settings (a Windows en-GB default, "C", "en-US", and
+# "German_Germany.utf8"), even though combined_data$Domain's own merge
+# order verifiably DIFFERS from eusilcA_smpAgg$Domain's order under two of
+# those four -- proof this anchor is correct, not merely
+# stable-but-arbitrary. The reference values below are therefore
+# unchanged from the locally-captured ones (this machine's default locale
+# happens to already collate combine_data()'s merge to the same order as
+# eusilcA_smpAgg$Domain, which is why they were never wrong here -- only
+# fragile in how they were keyed), but they now hold in every environment.
 combined_data <- emdi::combine_data(
   pop_data = eusilcA_popAgg, pop_domains = "Domain",
   smp_data = eusilcA_smpAgg, smp_domains = "Domain"
 )
+smp_domain_order <- as.character(eusilcA_smpAgg$Domain)
 w_keyed <- as.matrix(eusilcA_prox)
-dimnames(w_keyed) <- list(as.character(combined_data$Domain), as.character(combined_data$Domain))
+dimnames(w_keyed) <- list(smp_domain_order, smp_domain_order)
 
 mk_validated <- function(d, auxiliaries, aux_mode = "census", n_domain = NA_character_) {
   list(
@@ -57,7 +95,7 @@ mk_spatial <- function(w, w_domain_ids) list(valid = TRUE, W = w, w_domain_ids =
 coef_of <- function(result, term) result$coefficients$estimate[result$coefficients$term == term]
 
 published_validated <- mk_validated(combined_data, c("cash", "self_empl"))
-published_spatial <- mk_spatial(w_keyed, as.character(combined_data$Domain))
+published_spatial <- mk_spatial(w_keyed, smp_domain_order)
 
 # ---- Published-example reproduction: the correctness anchor ----------------
 
@@ -104,16 +142,38 @@ test_that("uniform result has the documented shape on success, plus the spatial-
 
 # ---- Invariant 3: alignment by domain_id, never row position --------------
 
-test_that("Invariant 3: a permuted-but-complete W reproduces the published reference exactly, proving alignment is applied", {
+test_that("Invariant 3: a permuted-but-complete W reproduces the SAME fit as the correctly-ordered W, proving alignment is applied", {
+  # Re-keyed away from a hardcoded constant (CLAUDE.md section A5.5): the
+  # published-example test above already anchors its own reference to a
+  # locale-invariant domain order, but this test's PURPOSE is narrower and
+  # more durable than that -- it exists to prove the dispatch path's own
+  # alignment step (align_weights_to_data(), Invariant 3) is actually
+  # exercised, independent of whatever the correct reference values happen
+  # to be in any given environment. Comparing the permuted fit against a
+  # live unpermuted fit computed in the SAME test run (rather than a
+  # copy-pasted literal) makes this immune to environment/locale drift
+  # forever, while remaining a genuine guard: if align_weights_to_data()
+  # were removed from the dispatch path, the permuted W would be used
+  # positionally, the permuted fit would diverge from the unpermuted one,
+  # and the equality assertions below would fail. Verified directly by
+  # temporarily stubbing out align_weights_to_data() in-session (no source
+  # file touched) -- the permuted fit then differs from the unpermuted one
+  # by ~6 in the intercept and ~0.05 in the spatial correlation, both far
+  # outside published_tolerance, confirming this still fails red.
+  r_unpermuted <- fit_fh_spatial(published_validated, spatial = published_spatial, variance_method = "reml")
+  expect_true(r_unpermuted$converged)
+
   set.seed(99)
   perm <- sample(seq_len(nrow(w_keyed)))
-  spatial_perm <- mk_spatial(w_keyed[perm, perm], as.character(combined_data$Domain)[perm])
+  spatial_perm <- mk_spatial(w_keyed[perm, perm], smp_domain_order[perm])
 
-  r <- fit_fh_spatial(published_validated, spatial = spatial_perm, variance_method = "reml")
-  expect_true(r$converged)
-  expect_equal(coef_of(r, "(Intercept)"), 3091.104591, tolerance = published_tolerance)
-  expect_equal(coef_of(r, "cash"), 1.054090, tolerance = published_tolerance)
-  expect_equal(r$spatial_correlation, -0.3222727, tolerance = published_tolerance)
+  r_permuted <- fit_fh_spatial(published_validated, spatial = spatial_perm, variance_method = "reml")
+  expect_true(r_permuted$converged)
+
+  expect_equal(coef_of(r_permuted, "(Intercept)"), coef_of(r_unpermuted, "(Intercept)"), tolerance = published_tolerance)
+  expect_equal(coef_of(r_permuted, "cash"), coef_of(r_unpermuted, "cash"), tolerance = published_tolerance)
+  expect_equal(coef_of(r_permuted, "self_empl"), coef_of(r_unpermuted, "self_empl"), tolerance = published_tolerance)
+  expect_equal(r_permuted$spatial_correlation, r_unpermuted$spatial_correlation, tolerance = published_tolerance)
 })
 
 test_that("Invariant 3: a W missing a domain present in the data fails with a translated, actionable error, not a raw one", {
