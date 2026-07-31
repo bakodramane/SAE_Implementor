@@ -437,6 +437,142 @@ test_that("residual_based_criterion is computed from in-sample domains only, not
   expect_equal(n, validated$n_in_sample)
 })
 
+# ---- Phase S3: selection under the spatial model (CLAUDE.md section A5.5) --
+#
+# "Selection runs within the spatial model" means literally this: every
+# candidate in every search strategy is a genuine fit_fh_spatial() call
+# against the real, domain_id-keyed W -- not a standard-model shortcut. The
+# fixture below plants a genuine SAR-correlated random effect on real
+# commune coordinates (the same construction the spike and Phase S2's own
+# tests use), verified empirically (not assumed) to recover the planted
+# true model under every search strategy before being committed here (see
+# the scratch verification this phase's development ran, mirroring
+# mk_planted_model_fixture()'s own discipline).
+mk_planted_spatial_fixture <- function() {
+  co <- utils::read.csv(testthat::test_path("fixtures", "spatial_communes_359.csv"), stringsAsFactors = FALSE)[1:45, ]
+  built <- build_spatial_weights(co$domain_id, co$longitude, co$latitude, method = "knn", k = 5)
+  m <- length(built$domain_ids)
+
+  set.seed(2024)
+  x_true1 <- stats::rnorm(m, 50, 10)
+  x_true2 <- stats::rnorm(m, 20, 5)
+  x_noise <- stats::rnorm(m, 0, 1)
+  iar <- diag(m) - 0.5 * built$W
+  u <- as.numeric(solve(iar) %*% stats::rnorm(m, 0, sqrt(2)))
+  direct_est <- 10 + 0.8 * x_true1 + 1.5 * x_true2 + u + stats::rnorm(m, 0, 1)
+  direct_var <- rep(1, m)
+
+  data <- data.frame(
+    domain_id = built$domain_ids, direct_est = direct_est, direct_var = direct_var,
+    x_true1 = x_true1, x_true2 = x_true2, x_noise = x_noise,
+    stringsAsFactors = FALSE
+  )
+  validated <- list(
+    data = data,
+    roles = list(domain_id = "domain_id", direct_est = "direct_est", direct_var = "direct_var",
+                 n_domain = NA_character_, auxiliaries = c("x_true1", "x_true2", "x_noise")),
+    direct_var_input = "variance", direct_var_values = direct_var,
+    aux_mode = "census", aux_variance_map = NULL,
+    out_of_sample = rep(FALSE, m), n_in_sample = m, n_out_of_sample = 0,
+    errors = list(), warnings = list(), valid = TRUE
+  )
+  spatial <- list(valid = TRUE, W = built$W, w_domain_ids = built$domain_ids)
+  list(validated = validated, spatial = spatial)
+}
+
+test_that("forward/backward/both/exhaustive search all recover the planted true model under the spatial fit", {
+  fx <- mk_planted_spatial_fixture()
+  for (search in sae_selection_config$searches) {
+    res <- select_auxiliaries(fx$validated, "fh_spatial", criterion = "caic", search = search, spatial = fx$spatial)
+    expect_true(res$converged, info = search)
+    expect_setequal(res$auxiliaries, c("x_true1", "x_true2"))
+    expect_equal(res$result$method, "fh_spatial", info = search)
+  }
+})
+
+test_that("every recorded criterion value in the spatial selection path matches an independent recomputation", {
+  fx <- mk_planted_spatial_fixture()
+  res <- select_auxiliaries(fx$validated, "fh_spatial", criterion = "caic", search = "exhaustive", spatial = fx$spatial)
+  expect_true(res$converged)
+
+  mismatches <- 0
+  for (i in seq_len(nrow(res$path))) {
+    row <- res$path[i, ]
+    if (is.na(row$criterion)) next
+    aux_set <- if (nzchar(row$auxiliaries)) strsplit(row$auxiliaries, ", ")[[1]] else character(0)
+    refit <- fit_candidate(fx$validated, "fh_spatial", aux_set, fx$spatial)
+    recomputed <- compute_criterion(refit, "caic")
+    if (abs(recomputed - row$criterion) > 1e-6) mismatches <- mismatches + 1
+  }
+  expect_equal(mismatches, 0)
+})
+
+test_that("compute_criterion() for a spatial fit uses emdi's own AIC/BIC/AdjR2, but falls back to the residual family for KIC (spatial model_select has no KIC)", {
+  fx <- mk_planted_spatial_fixture()
+  r <- fit_candidate(fx$validated, "fh_spatial", c("x_true1", "x_true2"), fx$spatial)
+  expect_true(r$converged)
+
+  ms <- r$emdi_fit$model$model_select
+  expect_setequal(names(ms), c("loglike", "AIC", "BIC", "AdjR2", "FH_R2"))
+  expect_false("KIC" %in% names(ms))
+
+  expect_equal(compute_criterion(r, "aic"), ms$AIC[1])
+  expect_equal(compute_criterion(r, "bic"), ms$BIC[1])
+  expect_equal(compute_criterion(r, "adjr2"), ms$AdjR2[1])
+  # KIC: no native column exists, so this MUST equal the residual-based
+  # fallback exactly, not emdi's (nonexistent) own value.
+  expect_equal(compute_criterion(r, "kic"), residual_based_criterion(r, "kic"))
+})
+
+test_that("force-include and force-exclude are respected under the spatial model", {
+  fx <- mk_planted_spatial_fixture()
+  res <- select_auxiliaries(
+    fx$validated, "fh_spatial", criterion = "caic", search = "forward",
+    force_include = "x_noise", force_exclude = "x_true2", spatial = fx$spatial
+  )
+  expect_true(res$converged)
+  expect_true("x_noise" %in% res$auxiliaries)
+  expect_false("x_true2" %in% res$auxiliaries)
+})
+
+test_that("spatial selection with out-of-sample domains present completes, and the final model's estimates carry has_mse correctly (Invariant 1 threaded through selection)", {
+  fx <- mk_planted_spatial_fixture()
+  set.seed(55)
+  m <- nrow(fx$validated$data)
+  oos_idx <- sort(sample(seq_len(m), 8))
+  data_oos <- fx$validated$data
+  data_oos$direct_est[oos_idx] <- NA
+  data_oos$direct_var[oos_idx] <- NA
+  validated_oos <- fx$validated
+  validated_oos$data <- data_oos
+  validated_oos$out_of_sample <- is.na(data_oos$direct_est)
+  validated_oos$n_in_sample <- sum(!is.na(data_oos$direct_est))
+  validated_oos$n_out_of_sample <- sum(is.na(data_oos$direct_est))
+  stopifnot(validated_oos$n_out_of_sample == 8) # sanity: genuinely has OOS domains
+
+  res <- select_auxiliaries(validated_oos, "fh_spatial", criterion = "caic", search = "forward", spatial = fx$spatial)
+  expect_true(res$converged)
+  expect_true(isTRUE(res$result$converged))
+
+  est <- res$result$estimates
+  oos_rows <- est[est$out_of_sample, ]
+  in_rows <- est[!est$out_of_sample, ]
+  expect_equal(nrow(oos_rows), 8L)
+  expect_true(all(!oos_rows$has_mse))
+  expect_true(all(is.na(oos_rows$model_mse)))
+  expect_true(all(!is.na(oos_rows$model_est))) # still a synthetic point estimate
+  expect_true(all(in_rows$has_mse))
+  expect_true(all(!is.na(in_rows$model_mse)))
+})
+
+test_that("select_auxiliaries() with method_key = \"fh_spatial\" refuses gracefully (does not crash) when spatial input is missing, exactly like fit_fh_spatial() itself", {
+  fx <- mk_planted_spatial_fixture()
+  res <- select_auxiliaries(fx$validated, "fh_spatial", criterion = "caic", search = "backward", spatial = NULL)
+  expect_true(res$converged) # the SEARCH still "converges" (returns a result)...
+  expect_false(isTRUE(res$result$converged)) # ...but every candidate fit fails, so its own result did not
+  expect_equal(res$result$error$rule, "fh_spatial_missing_input")
+})
+
 test_that("force-include and force-exclude are respected under ME mode with out-of-sample domains present", {
   validated <- mk_me_oos_fixture()
 

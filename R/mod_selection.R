@@ -41,25 +41,58 @@ mod_selection_ui <- function(id, i18n) {
 #' @param id Character. Module namespace id.
 #' @param i18n A `shiny.i18n::Translator`.
 #' @param validated Reactive as returned by [mod_validate_server()].
+#' @param method Reactive as returned by [mod_method_server()] -- read here
+#'   only for `correlation` (`aux_mode` is already carried on
+#'   `validated()`), so this module can resolve the active method via
+#'   [resolve_method_key()] (Phase S3, CLAUDE.md section A5.5 Invariant 2)
+#'   exactly as `mod_estimate.R` does.
+#' @param spatial Reactive as returned by [mod_spatial_server()]. Required
+#'   (and must be `valid`) before selection can run when the resolved
+#'   method is `"fh_spatial"`; ignored otherwise.
 #' @return A reactive returning `NULL` until a selection has been run,
-#'   otherwise the result of [select_auxiliaries_with_contrast()]: a list
-#'   with `primary`, `contrast`, `only_in_primary`, `only_in_other`,
-#'   `diverges`.
-mod_selection_server <- function(id, i18n, validated) {
+#'   otherwise a list with `primary`, `contrast`, `only_in_primary`,
+#'   `only_in_other`, `diverges` -- the shape
+#'   [select_auxiliaries_with_contrast()] returns for the census/survey
+#'   axis, and the same shape built by hand (with `contrast = NULL`, no
+#'   cross-mode contrast being meaningful for the spatial axis) when the
+#'   resolved method is `"fh_spatial"`.
+mod_selection_server <- function(id, i18n, validated, method, spatial) {
   shiny::moduleServer(id, function(input, output, session) {
     ns <- session$ns
 
+    resolved <- shiny::reactive({
+      v <- validated()
+      if (is.null(v) || !isTRUE(v$valid)) return(NULL)
+      m <- method()
+      resolve_method_key(v$aux_mode, if (is.null(m)) "no" else m$correlation)
+    })
+
     ready <- shiny::reactive({
       v <- validated()
-      !is.null(v) && isTRUE(v$valid) && length(v$roles$auxiliaries) > 0
+      r <- resolved()
+      if (is.null(v) || !isTRUE(v$valid) || length(v$roles$auxiliaries) == 0) return(FALSE)
+      if (is.null(r) || isTRUE(r$blocked)) return(FALSE)
+      if (identical(r$method_key, "fh_spatial")) {
+        sp <- spatial()
+        if (is.null(sp) || !isTRUE(sp$valid)) return(FALSE)
+      }
+      TRUE
     })
 
     output$controls <- shiny::renderUI({
+      v <- validated()
+      r <- resolved()
+      if (!is.null(v) && isTRUE(v$valid) && !is.null(r) && isTRUE(r$blocked)) {
+        return(shiny::div(class = "text-danger", format_issue(i18n, r$issue)))
+      }
       if (!ready()) {
-        return(shiny::div(
-          class = "text-muted",
+        msg <- if (!is.null(v) && isTRUE(v$valid) && !is.null(r) &&
+          identical(r$method_key, "fh_spatial") && length(v$roles$auxiliaries) > 0) {
+          i18n$t("The spatial model requires a validated spatial weights matrix. Supply spatial input (coordinates or a precomputed weights matrix) on the Spatial input tab before running the spatial model.")
+        } else {
           i18n$t("Complete intake and validation (Upload, Column mapping, Method) with at least one auxiliary before running selection.")
-        ))
+        }
+        return(shiny::div(class = "text-muted", msg))
       }
       v <- validated()
       auxiliaries <- v$roles$auxiliaries
@@ -106,6 +139,8 @@ mod_selection_server <- function(id, i18n, validated) {
     shiny::observeEvent(input$run, {
       v <- validated()
       shiny::req(v, isTRUE(v$valid))
+      r <- resolved()
+      shiny::req(r, !isTRUE(r$blocked))
 
       shiny::withProgress(message = i18n$t("Running auxiliary selection..."), value = 0, {
         progress_cb <- function(current, total) {
@@ -115,12 +150,28 @@ mod_selection_server <- function(id, i18n, validated) {
             shiny::incProgress(0, detail = sprintf(i18n$t("Fitting candidate model %d..."), current))
           }
         }
-        outcome <- select_auxiliaries_with_contrast(
-          v,
-          criterion = input$criterion, search = input$search,
-          force_include = input$force_include, force_exclude = input$force_exclude,
-          progress_callback = progress_cb
-        )
+        # Spatial selection runs standalone via select_auxiliaries() directly
+        # (never select_auxiliaries_with_contrast(), which is specific to the
+        # census/survey axis) -- there is no meaningful spatial-vs-standard
+        # cross-mode contrast to compute here, so `contrast` is always NULL,
+        # wrapped in the same shape the rest of this module's rendering code
+        # already expects.
+        outcome <- if (identical(r$method_key, "fh_spatial")) {
+          primary <- select_auxiliaries(
+            v, "fh_spatial",
+            criterion = input$criterion, search = input$search,
+            force_include = input$force_include, force_exclude = input$force_exclude,
+            progress_callback = progress_cb, spatial = spatial()
+          )
+          list(primary = primary, contrast = NULL, only_in_primary = character(0), only_in_other = character(0), diverges = FALSE)
+        } else {
+          select_auxiliaries_with_contrast(
+            v,
+            criterion = input$criterion, search = input$search,
+            force_include = input$force_include, force_exclude = input$force_exclude,
+            progress_callback = progress_cb
+          )
+        }
         result(outcome)
       })
     })

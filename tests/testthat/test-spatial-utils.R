@@ -294,3 +294,185 @@ test_that("guess_spatial_roles() never guesses the same column for two roles", {
   vals <- vals[!is.na(vals)]
   expect_equal(length(vals), length(unique(vals)))
 })
+
+# ---- Moran's I (Phase S3, CLAUDE.md section A5.5): the diagnostic that ----
+# JUSTIFIES the spatial model rather than assumes it.
+
+#' Hand-rolled Moran's I, computed from first principles (NOT calling
+#' spdep::moran.test() or spdep::mat2listw() at all) -- the genuine
+#' independent recomputation the phase's test requirement asks for. Uses
+#' the classical formula I = (n/S0) * sum_ij(w_ij * z_i * z_j) / sum_i(z_i^2),
+#' z = x - mean(x), S0 = sum of all weights. `w` must already be aligned to
+#' `values`'s order (row i / col i = values[i]).
+hand_rolled_morans_i <- function(values, w) {
+  n <- length(values)
+  z <- values - mean(values)
+  s0 <- sum(w)
+  numerator <- 0
+  for (i in seq_len(n)) {
+    for (j in seq_len(n)) {
+      numerator <- numerator + w[i, j] * z[i] * z[j]
+    }
+  }
+  (n / s0) * numerator / sum(z^2)
+}
+
+test_that("compute_morans_i() matches a from-first-principles recomputation of the classical Moran's I formula", {
+  co <- utils::read.csv(fixture("spatial_communes_359.csv"), stringsAsFactors = FALSE)[1:60, ]
+  built <- build_spatial_weights(co$domain_id, co$longitude, co$latitude, method = "knn", k = 5)
+  set.seed(21)
+  values <- stats::rnorm(60, 10, 3)
+
+  mi <- compute_morans_i(values, built$domain_ids, built$W, built$domain_ids)
+  expected <- hand_rolled_morans_i(values, built$W)
+  expect_equal(mi$statistic, expected, tolerance = 1e-8)
+  expect_equal(mi$n, 60L)
+})
+
+test_that("compute_morans_i() correctly re-keys by domain_id when the values are supplied in a different, permuted order than W", {
+  co <- utils::read.csv(fixture("spatial_communes_359.csv"), stringsAsFactors = FALSE)[1:40, ]
+  built <- build_spatial_weights(co$domain_id, co$longitude, co$latitude, method = "knn", k = 5)
+  set.seed(5)
+  values_in_w_order <- stats::rnorm(40, 10, 3)
+
+  perm <- sample(seq_len(40))
+  domain_ids_permuted <- built$domain_ids[perm]
+  values_permuted <- values_in_w_order[perm]
+
+  mi_direct <- compute_morans_i(values_in_w_order, built$domain_ids, built$W, built$domain_ids)
+  mi_permuted <- compute_morans_i(values_permuted, domain_ids_permuted, built$W, built$domain_ids)
+  expect_equal(mi_permuted$statistic, mi_direct$statistic, tolerance = 1e-8)
+})
+
+test_that("compute_morans_i() detects genuine positive spatial autocorrelation on a planted SAR-correlated fixture, and finds none on pure noise", {
+  co <- utils::read.csv(fixture("spatial_communes_359.csv"), stringsAsFactors = FALSE)
+  built <- build_spatial_weights(co$domain_id, co$longitude, co$latitude, method = "knn", k = 5)
+  m <- length(built$domain_ids)
+
+  set.seed(2024)
+  iar <- diag(m) - 0.6 * built$W
+  spatial_values <- as.numeric(solve(iar) %*% stats::rnorm(m, 0, sqrt(2)))
+  mi_spatial <- compute_morans_i(spatial_values, built$domain_ids, built$W, built$domain_ids)
+  expect_true(mi_spatial$statistic > mi_spatial$expectation)
+  expect_true(mi_spatial$p_value < 0.01)
+
+  set.seed(2024)
+  noise_values <- stats::rnorm(m, 0, 1)
+  mi_noise <- compute_morans_i(noise_values, built$domain_ids, built$W, built$domain_ids)
+  expect_true(mi_noise$p_value > 0.05)
+})
+
+test_that("compute_morans_i() subsets and re-standardises W to a strict domain subset (out-of-sample exclusion), matching subset_weights_to_domains() directly", {
+  co <- utils::read.csv(fixture("spatial_communes_359.csv"), stringsAsFactors = FALSE)[1:30, ]
+  built <- build_spatial_weights(co$domain_id, co$longitude, co$latitude, method = "knn", k = 5)
+  keep <- built$domain_ids[1:20]
+  set.seed(9)
+  values <- stats::rnorm(20, 5, 1)
+
+  mi <- compute_morans_i(values, keep, built$W, built$domain_ids)
+  w_expected <- subset_weights_to_domains(built$W, built$domain_ids, keep)
+  expect_equal(mi$statistic, hand_rolled_morans_i(values, w_expected), tolerance = 1e-8)
+})
+
+test_that("interpret_morans_i() classifies positive, negative, and non-significant results correctly and translates cleanly", {
+  i18n <- shiny.i18n::Translator$new(translation_json_path = testthat::test_path("..", "..", "inst", "i18n", "translations.json"))
+
+  positive <- interpret_morans_i(list(statistic = 0.3, expectation = -0.01, p_value = 0.0001))
+  expect_equal(positive$direction, "positive")
+  expect_true(positive$significant)
+  expect_true(nzchar(format_issue(i18n, positive)))
+
+  negative <- interpret_morans_i(list(statistic = -0.3, expectation = -0.01, p_value = 0.0001))
+  expect_equal(negative$direction, "negative")
+  expect_true(negative$significant)
+  expect_true(nzchar(format_issue(i18n, negative)))
+
+  none <- interpret_morans_i(list(statistic = 0.05, expectation = -0.01, p_value = 0.8))
+  expect_equal(none$direction, "none")
+  expect_false(none$significant)
+  expect_true(nzchar(format_issue(i18n, none)))
+})
+
+test_that("interpret_morans_i() respects a custom alpha", {
+  mi <- list(statistic = 0.2, expectation = -0.01, p_value = 0.03)
+  expect_true(interpret_morans_i(mi, alpha = 0.05)$significant)
+  expect_false(interpret_morans_i(mi, alpha = 0.01)$significant)
+})
+
+# ---- compute_spatial_diagnostics(): the direct+residual pair users actually see ----
+
+mk_spatial_diag_validated <- function(d, auxiliaries, out_of_sample = rep(FALSE, nrow(d))) {
+  list(
+    data = d,
+    roles = list(domain_id = "domain_id", direct_est = "direct_est", direct_var = "direct_var",
+                 n_domain = NA_character_, auxiliaries = auxiliaries),
+    direct_var_input = "variance", direct_var_values = d$direct_var,
+    aux_mode = "census", aux_variance_map = NULL,
+    out_of_sample = out_of_sample, n_in_sample = sum(!out_of_sample), n_out_of_sample = sum(out_of_sample),
+    errors = list(), warnings = list(), valid = TRUE
+  )
+}
+
+test_that("compute_spatial_diagnostics() returns both direct and residual Moran's I, and the residual test differs once a real auxiliary effect is regressed out", {
+  co <- utils::read.csv(fixture("spatial_communes_359.csv"), stringsAsFactors = FALSE)[1:80, ]
+  built <- build_spatial_weights(co$domain_id, co$longitude, co$latitude, method = "knn", k = 5)
+  m <- length(built$domain_ids)
+
+  set.seed(77)
+  x1 <- stats::rnorm(m, 10, 3)
+  iar <- diag(m) - 0.5 * built$W
+  u <- as.numeric(solve(iar) %*% stats::rnorm(m, 0, sqrt(2)))
+  direct_est <- 5 + 2 * x1 + u
+  d <- data.frame(domain_id = built$domain_ids, direct_est = direct_est, direct_var = rep(1, m), x1 = x1, stringsAsFactors = FALSE)
+
+  validated <- mk_spatial_diag_validated(d, "x1")
+  spatial <- list(valid = TRUE, W = built$W, w_domain_ids = built$domain_ids)
+
+  diag <- compute_spatial_diagnostics(validated, spatial)
+  expect_true(is.list(diag$direct))
+  expect_true(is.list(diag$residual))
+  expect_equal(diag$direct$n, m)
+  expect_equal(diag$residual$n, m)
+  # The residual test must be a genuinely different computation from the
+  # direct-estimates test (regressing out x1's large linear effect changes
+  # the values Moran's I is computed on), not a silent no-op / copy.
+  expect_false(isTRUE(all.equal(diag$direct$statistic, diag$residual$statistic)))
+})
+
+test_that("compute_spatial_diagnostics() runs on in-sample domains only when out-of-sample domains are present, and does not error", {
+  co <- utils::read.csv(fixture("spatial_communes_359.csv"), stringsAsFactors = FALSE)[1:50, ]
+  built <- build_spatial_weights(co$domain_id, co$longitude, co$latitude, method = "knn", k = 5)
+  m <- length(built$domain_ids)
+
+  set.seed(3)
+  x1 <- stats::rnorm(m, 10, 3)
+  direct_est <- 5 + x1 + stats::rnorm(m, 0, 1)
+  out_idx <- 1:10
+  direct_est[out_idx] <- NA
+  d <- data.frame(domain_id = built$domain_ids, direct_est = direct_est, direct_var = rep(1, m), x1 = x1, stringsAsFactors = FALSE)
+
+  validated <- mk_spatial_diag_validated(d, "x1", out_of_sample = is.na(direct_est))
+  spatial <- list(valid = TRUE, W = built$W, w_domain_ids = built$domain_ids)
+
+  diag <- compute_spatial_diagnostics(validated, spatial)
+  expect_equal(diag$direct$n, 40L)
+  expect_equal(diag$residual$n, 40L)
+})
+
+test_that("compute_spatial_diagnostics() with zero mapped auxiliaries still computes a residual test (intercept-only), identical in value to the direct-estimates test", {
+  co <- utils::read.csv(fixture("spatial_communes_359.csv"), stringsAsFactors = FALSE)[1:30, ]
+  built <- build_spatial_weights(co$domain_id, co$longitude, co$latitude, method = "knn", k = 5)
+  m <- length(built$domain_ids)
+  set.seed(4)
+  direct_est <- stats::rnorm(m, 10, 2)
+  d <- data.frame(domain_id = built$domain_ids, direct_est = direct_est, direct_var = rep(1, m), stringsAsFactors = FALSE)
+
+  validated <- mk_spatial_diag_validated(d, character(0))
+  spatial <- list(valid = TRUE, W = built$W, w_domain_ids = built$domain_ids)
+
+  diag <- compute_spatial_diagnostics(validated, spatial)
+  # Moran's I is invariant to subtracting a constant (the intercept-only
+  # fitted value is just mean(direct_est)), so with no auxiliaries the
+  # residual test must equal the direct-estimates test exactly.
+  expect_equal(diag$residual$statistic, diag$direct$statistic, tolerance = 1e-10)
+})
