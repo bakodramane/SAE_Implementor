@@ -222,14 +222,17 @@ SAE_Implementor/
 │   ├── mod_diagnostics.R
 │   ├── mod_dashboard.R
 │   ├── mod_report.R
+│   ├── mod_spatial.R           # spatial input (coordinates -> W); Phase S1, A5.5 -- see docs/SEBLUP-PLAN.md
 │   ├── fct_estimate.R         # estimation method registry (Phase 3, A5.4)
 │   ├── fct_fh.R               # standard FH
 │   ├── fct_fh_me.R            # FH with measurement error
+│   ├── fct_fh_spatial.R        # SEBLUP; arrives at Phase S2 -- see docs/SEBLUP-PLAN.md
 │   ├── fct_selection.R
 │   ├── fct_diagnostics.R       # A7 diagnostic computations, independent of rendering (Phase 5)
 │   ├── fct_report.R            # pure-R HTML report builder, no Quarto/Pandoc at runtime (Phase 5, see A7)
 │   ├── utils_parse.R           # CSV encoding/delimiter detection (Phase 2)
-│   └── utils_validate.R
+│   ├── utils_validate.R
+│   └── utils_spatial.R         # spatial weights matrix W: construction, domain_id alignment, validation (Phase S1, A5.5)
 ├── inst/
 │   ├── i18n/translations.json
 │   ├── report/print.css        # print stylesheet driving the browser's print-to-PDF export (Phase 5)
