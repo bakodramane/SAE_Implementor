@@ -87,7 +87,7 @@ mod_selection_server <- function(id, i18n, validated, method, spatial) {
       }
       if (!ready()) {
         msg <- if (!is.null(v) && isTRUE(v$valid) && !is.null(r) &&
-          identical(r$method_key, "fh_spatial") && length(v$roles$auxiliaries) > 0) {
+                     identical(r$method_key, "fh_spatial") && length(v$roles$auxiliaries) > 0) {
           i18n$t("The spatial model requires a validated spatial weights matrix. Supply spatial input (coordinates or a precomputed weights matrix) on the Spatial input tab before running the spatial model.")
         } else {
           i18n$t("Complete intake and validation (Upload, Column mapping, Method) with at least one auxiliary before running selection.")
