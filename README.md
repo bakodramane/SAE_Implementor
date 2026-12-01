@@ -1,98 +1,59 @@
-# SAE_Implementor
+# SAE Implementor
 
-SAE_Implementor is an open-source application that takes a prepared CSV of
-area-level direct estimates and auxiliary variables and produces small area
-estimates (SAE) with automatic auxiliary variable selection, a full
-diagnostic report, and an interactive quality-check dashboard.
+**Bilingual, offline-capable small area estimation for survey statisticians.**
 
-It targets statisticians in national statistical offices and ministries of
-agriculture, particularly in settings with limited R programming experience
-and unreliable internet connectivity. It is hosted by the FAO Statistics
-Division and used as the practical tool in in-country SAE training courses.
-The interface, validation messages, dashboard, and exported report are all
-available in English and French, switchable at any time.
+SAE Implementor is an open-source R/Shiny application for producing area-level small area estimates from direct survey estimates and auxiliary variables. It is designed for national statistical offices, ministries of agriculture, researchers and training participants, including users with limited R programming experience or internet connectivity.
 
-**Status.** The estimation, validation, selection, diagnostics, and dashboard
-functionality described above is being built out phase by phase and is not
-yet present. This README describes the project's purpose and how to run what
-currently exists: the application shell, navigation skeleton, and
-localisation framework. See `CLAUDE.md` for the full phased build plan.
+**Project status:** version 1.0.0 (30 July 2026), with the initial estimation, validation, diagnostics, bilingual training and offline packaging phases completed according to the [changelog](CHANGELOG.md). Review diagnostics and model assumptions before using results in official publications.
 
-## What it does, methodologically
+## What the application does
 
-SAE_Implementor fits Fay–Herriot small area models — the standard
-area-level model, and a measurement-error variant for when auxiliary
-variables are themselves survey estimates rather than known census values —
-selects auxiliary variables automatically with a fully inspectable selection
-path, and produces a bilingual diagnostic report and dashboard so a trainee
-can see not just the final numbers but how the model got there.
+- Imports and validates a prepared CSV with one row per area, direct estimates, sampling variances or standard errors, and auxiliary variables.
+- Fits standard Fay–Herriot and measurement-error Fay–Herriot models using `emdi`, with support for auxiliaries estimated from surveys.
+- Supports inspectable auxiliary-variable selection and model-quality diagnostics, with an interactive dashboard and diagnostic report.
+- Offers an English/French interface, bundled example datasets and practical training exercises.
+- Runs locally or as a static Shinylive/WebAssembly application; the offline bundle requires a local launcher, not a remote R server.
 
-## Running the application
+This is an area-level tool, not a unit-level microdata estimator. Model-based estimates are not automatically suitable for publication; statistical review remains essential.
 
-### Online
+## Start here
 
-The application is distributed as a folder of static files (a Shinylive/
-WebAssembly build) that runs entirely in the browser — there is no server-side
-R process. Once Phase 8 packaging is complete, the FAO Statistics Division
-will host this folder directly; visiting the URL is all that is required.
+| Resource | Purpose |
+| --- | --- |
+| [English user guide](docs/USER-GUIDE-EN.md) | Prepare data, run models and interpret results |
+| [Guide d’utilisation en français](docs/USER-GUIDE-FR.md) | Instructions en français |
+| [English training exercises](docs/TRAINING-EXERCISES-EN.md) / [Exercices en français](docs/TRAINING-EXERCISES-FR.md) | Hands-on practice |
+| [Example datasets](inst/extdata/README.md) | Bundled data and codebooks |
+| [Methodological notes](docs/METHODS.md) | Estimation, selection and diagnostic decisions |
+| [Offline distribution guide](docs/phase-8/USB-DISTRIBUTION.md) | Prepare a self-contained training bundle |
 
-### Offline
+## Run the application
 
-Because WebAssembly assets will not load over a plain `file://` path, the
-offline distribution ships as a zip containing the static build plus a small
-local static-server launcher. Run the launcher, which starts a local server
-and opens the application in your browser; once loaded, the application runs
-entirely offline with no further network access, which was verified during
-the Phase 0 feasibility spike (see `docs/phase-0/OFFLINE-TEST.md`). This is
-the primary distribution path for training events with poor connectivity,
-typically handed out on a USB drive; downloading the same zip from the FAO
-website is the alternative for participants with adequate connectivity.
+### Browser or offline bundle
 
-The full packaging and offline-launcher instructions are a Phase 8
-deliverable and are not yet built.
+The project includes a [Shinylive publication workflow](.github/workflows/publish-shinylive.yml) and an offline packaging workflow. Check [releases](https://github.com/bakodramane/SAE_Implementor/releases) for available downloads. A live hosting URL is not asserted here. For offline use, follow the [bilingual launcher instructions](deploy/offline_launcher/README.md). Do not open the static HTML with `file://`; WebAssembly requires a local HTTP server or an appropriate HTTPS host.
 
-### Running from source (development)
+### From source
 
-You will need R (4.5 or later) and the following packages:
-
-```r
-install.packages(c("shiny", "bslib", "shiny.i18n"))
-```
-
-Then, from the repository root:
+Use R 4.5 or later. Consult the [development notes](docs/DEVELOPMENT.md) and [dependency setup script](tools/ci_dependencies.R) for dependencies and WebAssembly compatibility. From the repository root, after installing the dependencies:
 
 ```r
 shiny::runApp(".")
 ```
 
-This launches the current application shell in your default browser: the
-navigation skeleton for every planned view, and a working language toggle in
-the top-right of the navbar. Each view currently shows a placeholder stating
-which phase will implement it.
-
 ## Repository layout
 
-- `app.R` — application entry point.
-- `R/` — Shiny modules (`mod_*.R`) and estimation/validation functions
-  (`fct_*.R`, `utils_*.R`). See each file's roxygen documentation for what it
-  will do and which phase implements it.
-- `inst/i18n/translations.json` — the single source of truth for every
-  user-facing string, in English and French.
-- `tests/` — `testthat` unit tests and `shinytest2` end-to-end browser tests.
-- `docs/` — methodological notes, the phase 0 feasibility evidence, and (as
-  later phases land) the bilingual user guide.
-- `deploy/` — Shinylive export and offline packaging scripts (Phase 8).
-- `CLAUDE.md` — the project constitution and full phased build plan.
+- `app.R`, `R/`: application entry point, modules and estimation functions.
+- `inst/`: bundled datasets and English/French translations.
+- `tests/`: unit and browser tests.
+- `docs/`: user guides, training material and methodological documentation.
+- `deploy/`: static export and offline packaging.
+- `CLAUDE.md`: development specification and contributor conventions.
 
-## Contributing
+## Contributing and support
 
-This project is built phase by phase against a fixed constitution
-(`CLAUDE.md`), with each phase reviewed and signed off before the next
-begins. If you are picking this up as a contributor rather than continuing
-the phased build, read `CLAUDE.md` in full first — in particular section A9
-on localisation (no user-facing string may be hard-coded; a CI check enforces
-this) and section A11 on testing standards.
+Use [GitHub Issues](https://github.com/bakodramane/SAE_Implementor/issues) to report reproducible problems or suggest improvements. Do not upload confidential survey data. Contributors should read [CLAUDE.md](CLAUDE.md) and the [development notes](docs/DEVELOPMENT.md), preserve bilingual strings and include tests for statistical changes.
 
-## Licence
+## Licence and attribution
 
-See `LICENSE`.
+MIT — see [LICENSE](LICENSE). This repository's availability does not establish institutional endorsement, hosting or validation for a specific statistical use. See the [methodological notes](docs/METHODS.md) for references and the rationale behind model choices.
