@@ -179,3 +179,50 @@ build_estimation_error <- function(method_key, issue) {
 estimation_issue <- function(rule, severity, key, params = list()) {
   list(rule = rule, severity = severity, key = key, params = params)
 }
+
+#' Resolve which registered estimation method a method-choice combination
+#' maps to, and whether the combination is blocked (Phase S3, CLAUDE.md
+#' section A5.5, Invariant 2)
+#'
+#' Centralises the spatial + measurement-error refusal as a single function
+#' shared by `mod_method.R` (which shows the block immediately, in the UI
+#' layer, as soon as the conflicting pair is selected), `mod_selection.R`,
+#' and `mod_estimate.R` (which must refuse to even attempt a run rather than
+#' merely display whatever error [fit_fh_spatial()] eventually raises) --
+#' three separate ad-hoc checks could silently drift apart; this cannot.
+#' [fit_fh_spatial()] enforces the identical rule again at fit time and is
+#' deliberately left in place: the UI-layer block is defence in depth, per
+#' CLAUDE.md's Principle 1, not a replacement for the estimator's own
+#' guard -- a caller that reaches `fit_fh_spatial()` some other way (a
+#' future API, a test) must still be refused.
+#'
+#' The `key`/`rule` text below is copied verbatim from
+#' [fit_fh_spatial()]'s own `fh_spatial_me_conflict` issue, so the two
+#' surfaces share a single translation entry rather than risking two
+#' near-identical strings drifting apart in `inst/i18n/translations.json`.
+#'
+#' @param aux_mode Character, `"census"` or `"survey"` (from `mod_method`'s
+#'   result / `validated()$aux_mode`).
+#' @param correlation Character, `"no"` or `"spatial"` (from `mod_method`'s
+#'   result).
+#' @return A list: `blocked` (logical), `method_key` (one of
+#'   `"fh_standard"`/`"fh_me"`/`"fh_spatial"`, or `NA_character_` when
+#'   `blocked`), `issue` (the shared translated issue object, or `NULL`
+#'   when not blocked).
+resolve_method_key <- function(aux_mode, correlation) {
+  is_survey <- identical(aux_mode, "survey")
+  is_spatial <- identical(correlation, "spatial")
+
+  if (is_survey && is_spatial) {
+    return(list(
+      blocked = TRUE, method_key = NA_character_,
+      issue = estimation_issue(
+        rule = "fh_spatial_me_conflict", severity = "error",
+        key = "The spatial model cannot be combined with measurement-error (survey) auxiliaries. Choose either the spatial model with census/register auxiliaries, or the measurement-error model without spatial correlation."
+      )
+    ))
+  }
+
+  method_key <- if (is_survey) "fh_me" else if (is_spatial) "fh_spatial" else "fh_standard"
+  list(blocked = FALSE, method_key = method_key, issue = NULL)
+}

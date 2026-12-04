@@ -68,12 +68,23 @@ subset_validated <- function(validated, auxiliaries) {
 #' by which an ME-mode candidate could be scored any other way.
 #'
 #' @param validated The full validated data object.
-#' @param method_key Character, `"fh_standard"` or `"fh_me"`.
+#' @param method_key Character, `"fh_standard"`, `"fh_me"`, or (Phase S3)
+#'   `"fh_spatial"`.
 #' @param auxiliaries Character vector, the candidate subset.
+#' @param spatial The validated spatial input from [validate_spatial_input()]
+#'   (`R/utils_spatial.R`), required when `method_key == "fh_spatial"` --
+#'   [fit_fh_spatial()] itself refuses legibly if it is missing/invalid.
+#'   Ignored for every other method, exactly as [fit_fh_spatial()]'s own
+#'   extra `spatial` argument is not part of [fit_fh_standard()]/
+#'   [fit_fh_me()]'s signature.
 #' @return The uniform estimation result (see [build_estimation_result()]).
-fit_candidate <- function(validated, method_key, auxiliaries) {
+fit_candidate <- function(validated, method_key, auxiliaries, spatial = NULL) {
   method <- get_estimation_method(method_key)
-  method$fit(subset_validated(validated, auxiliaries))
+  v <- subset_validated(validated, auxiliaries)
+  if (identical(method_key, "fh_spatial")) {
+    return(method$fit(v, spatial = spatial))
+  }
+  method$fit(v)
 }
 
 #' Compute a selection criterion from a fitted candidate
@@ -89,14 +100,24 @@ fit_candidate <- function(validated, method_key, auxiliaries) {
 #'
 #' `"aic"`, `"bic"`, `"kic"`, `"adjr2"` use `emdi`'s own marginal,
 #' likelihood-based `model_select` values when the candidate is a standard
-#' FH fit (fast, and genuinely `emdi`'s own numbers). For an ME-mode
-#' candidate they fall back to the same residual-based family as `"caic"`,
-#' using each criterion's own standard penalty, because `emdi` computes no
-#' likelihood-based criteria at all for the Ybarra-Lohr model -- verified
-#' empirically during Phase 4 development: `method = "me"`'s
-#' `model$model_select` contains only `AdjR2`/`FH_R2`, nothing else, since
-#' that model is fit by generalised method of moments, not (RE)ML, and so
-#' has no likelihood to derive AIC/BIC/KIC from.
+#' or (Phase S3) spatial FH fit (fast, and genuinely `emdi`'s own numbers).
+#' For an ME-mode candidate they fall back to the same residual-based
+#' family as `"caic"`, using each criterion's own standard penalty, because
+#' `emdi` computes no likelihood-based criteria at all for the Ybarra-Lohr
+#' model -- verified empirically during Phase 4 development: `method =
+#' "me"`'s `model$model_select` contains only `AdjR2`/`FH_R2`, nothing
+#' else, since that model is fit by generalised method of moments, not
+#' (RE)ML, and so has no likelihood to derive AIC/BIC/KIC from.
+#'
+#' **The spatial fit's `model_select` has no `KIC`** (verified empirically,
+#' Phase S3: `names(model_select)` is `loglike, AIC, BIC, AdjR2, FH_R2` --
+#' no `KIC` -- confirmed on both the feasibility spike's simulated data,
+#' `docs/spatial-spike/NATIVE-BASELINE.md` D6, and independently on
+#' `emdi`'s own `eusilcA` published example during this phase's
+#' development). No special case is needed for this: the `native_col %in%
+#' names(ms)` guard below already returns `FALSE` for `"kic"` against a
+#' spatial fit's `model_select`, so it falls through to the residual-based
+#' family automatically, exactly as it does for every ME-mode criterion.
 #'
 #' **Why not `emdi`'s own bootstrap-corrected conditional AIC
 #' (`AICb1`/`AICb2`, from Marhuenda et al. 2014, `fh(..., B = c(k, boot))`)?**
@@ -118,7 +139,7 @@ fit_candidate <- function(validated, method_key, auxiliaries) {
 compute_criterion <- function(fit_result, criterion) {
   stopifnot(isTRUE(fit_result$converged))
 
-  if (!identical(criterion, "caic") && identical(fit_result$method, "fh_standard")) {
+  if (!identical(criterion, "caic") && fit_result$method %in% c("fh_standard", "fh_spatial")) {
     ms <- fit_result$emdi_fit$model$model_select
     native_col <- switch(criterion, aic = "AIC", bic = "BIC", kic = "KIC", adjr2 = "AdjR2", NA_character_)
     if (!is.na(native_col) && native_col %in% names(ms)) {
@@ -136,11 +157,13 @@ compute_criterion <- function(fit_result, criterion) {
 #'
 #' Uses `emdi_fit$model$fitted` -- confirmed empirically (not assumed) to
 #' be exactly the **regression** fitted value `X * beta`, restricted to
-#' in-sample domains, in both the standard and ME model (`fit$model$fitted`
-#' matches a by-hand `X %*% coefficients` computation to numerical
-#' equality; `fit$model$real_residuals`, despite its name, does not -- it
-#' is a different, unidentified quantity and was rejected as a residual
-#' source for exactly that reason). This distinction matters: the uniform
+#' in-sample domains, in the standard, ME, and (Phase S3, re-verified
+#' independently on `emdi`'s own `eusilcA` spatial example: `max|fitted -
+#' Xb| = 0`) spatial model alike (`fit$model$fitted` matches a by-hand
+#' `X %*% coefficients` computation to numerical equality;
+#' `fit$model$real_residuals`, despite its name, does not -- it is a
+#' different, unidentified quantity and was rejected as a residual source
+#' for exactly that reason). This distinction matters: the uniform
 #' result's own `estimates$model_est` is the **EBLUP**, a shrinkage blend
 #' of the regression prediction and the domain's own direct estimate.
 #' Verified empirically during Phase 4 development that using
@@ -293,12 +316,14 @@ mark_final <- function(path) {
 #' an `NA` starting criterion as "any candidate is an improvement", so the
 #' search still proceeds correctly to its first genuinely fittable model.
 #'
+#' @param spatial The validated spatial input, required when `method_key ==
+#'   "fh_spatial"`; see [fit_candidate()].
 #' @return A list: `result` (or `NULL`), `value` (criterion, or `NA_real_`).
-fit_start <- function(validated, method_key, base, criterion) {
+fit_start <- function(validated, method_key, base, criterion, spatial = NULL) {
   if (length(base) == 0 && identical(method_key, "fh_me")) {
     return(list(result = NULL, value = NA_real_))
   }
-  result <- fit_candidate(validated, method_key, base)
+  result <- fit_candidate(validated, method_key, base, spatial)
   value <- if (isTRUE(result$converged)) compute_criterion(result, criterion) else NA_real_
   list(result = result, value = value)
 }
@@ -321,12 +346,14 @@ fit_start <- function(validated, method_key, base, criterion) {
 #' @param config List as [sae_selection_config] (unused directly, kept for
 #'   a uniform search-function signature).
 #' @param progress_callback Optional `function(current, total)`.
+#' @param spatial The validated spatial input, required when `method_key ==
+#'   "fh_spatial"`; see [fit_candidate()].
 #' @return A list: `path` (data frame), `auxiliaries` (final set),
 #'   `result` (the final model's fit result, or `NULL` if `auxiliaries` is
 #'   empty and unfittable).
-run_forward <- function(validated, method_key, criterion, base, candidates, config, progress_callback = NULL) {
+run_forward <- function(validated, method_key, criterion, base, candidates, config, progress_callback = NULL, spatial = NULL) {
   current <- base
-  start <- fit_start(validated, method_key, current, criterion)
+  start <- fit_start(validated, method_key, current, criterion, spatial)
   current_value <- start$value
   current_result <- start$result
 
@@ -351,7 +378,7 @@ run_forward <- function(validated, method_key, criterion, base, candidates, conf
     for (i in seq_along(remaining)) {
       var <- remaining[i]
       trial <- union(current, var)
-      result <- fit_candidate(validated, method_key, trial)
+      result <- fit_candidate(validated, method_key, trial, spatial)
       done <- done + 1L
       if (!is.null(progress_callback)) progress_callback(done, total)
       val <- if (isTRUE(result$converged)) compute_criterion(result, criterion) else NA_real_
@@ -395,9 +422,9 @@ run_forward <- function(validated, method_key, criterion, base, candidates, conf
 #'
 #' @inheritParams run_forward
 #' @return As [run_forward()].
-run_backward <- function(validated, method_key, criterion, base, candidates, config, progress_callback = NULL) {
+run_backward <- function(validated, method_key, criterion, base, candidates, config, progress_callback = NULL, spatial = NULL) {
   current <- union(base, candidates)
-  current_result <- fit_candidate(validated, method_key, current)
+  current_result <- fit_candidate(validated, method_key, current, spatial)
   current_value <- if (isTRUE(current_result$converged)) compute_criterion(current_result, criterion) else NA_real_
 
   path <- list(data.frame(
@@ -422,7 +449,7 @@ run_backward <- function(validated, method_key, criterion, base, candidates, con
     for (var in removable) {
       trial <- setdiff(current, var)
       if (identical(method_key, "fh_me") && length(trial) == 0) next
-      result <- fit_candidate(validated, method_key, trial)
+      result <- fit_candidate(validated, method_key, trial, spatial)
       done <- done + 1L
       if (!is.null(progress_callback)) progress_callback(done, total)
       val <- if (isTRUE(result$converged)) compute_criterion(result, criterion) else NA_real_
@@ -466,10 +493,10 @@ run_backward <- function(validated, method_key, criterion, base, candidates, con
 #'
 #' @inheritParams run_forward
 #' @return As [run_forward()].
-run_both <- function(validated, method_key, criterion, base, candidates, config, progress_callback = NULL) {
+run_both <- function(validated, method_key, criterion, base, candidates, config, progress_callback = NULL, spatial = NULL) {
   current <- base
   out_pool <- candidates
-  start <- fit_start(validated, method_key, current, criterion)
+  start <- fit_start(validated, method_key, current, criterion, spatial)
   current_value <- start$value
   current_result <- start$result
 
@@ -497,7 +524,7 @@ run_both <- function(validated, method_key, criterion, base, candidates, config,
 
     for (var in movable_add) {
       trial <- union(current, var)
-      result <- fit_candidate(validated, method_key, trial)
+      result <- fit_candidate(validated, method_key, trial, spatial)
       done <- done + 1L
       if (!is.null(progress_callback)) progress_callback(done, NA_integer_)
       val <- if (isTRUE(result$converged)) compute_criterion(result, criterion) else NA_real_
@@ -516,7 +543,7 @@ run_both <- function(validated, method_key, criterion, base, candidates, config,
     for (var in movable_remove) {
       trial <- setdiff(current, var)
       if (identical(method_key, "fh_me") && length(trial) == 0) next
-      result <- fit_candidate(validated, method_key, trial)
+      result <- fit_candidate(validated, method_key, trial, spatial)
       done <- done + 1L
       if (!is.null(progress_callback)) progress_callback(done, NA_integer_)
       val <- if (isTRUE(result$converged)) compute_criterion(result, criterion) else NA_real_
@@ -568,7 +595,7 @@ run_both <- function(validated, method_key, criterion, base, candidates, config,
 #' @return As [run_forward()], with every row's `step` set to `1` (every
 #'   candidate subset is one flat, simultaneous decision, not a sequence
 #'   of single-variable moves) and `action = "consider"`.
-run_exhaustive <- function(validated, method_key, criterion, base, candidates, config, progress_callback = NULL) {
+run_exhaustive <- function(validated, method_key, criterion, base, candidates, config, progress_callback = NULL, spatial = NULL) {
   sizes <- 0:length(candidates)
   subset_list <- unlist(lapply(sizes, function(k) utils::combn(candidates, k, simplify = FALSE)), recursive = FALSE)
   total <- length(subset_list)
@@ -592,7 +619,7 @@ run_exhaustive <- function(validated, method_key, criterion, base, candidates, c
       next
     }
 
-    result <- fit_candidate(validated, method_key, full_set)
+    result <- fit_candidate(validated, method_key, full_set, spatial)
     val <- if (isTRUE(result$converged)) compute_criterion(result, criterion) else NA_real_
     rows[[i]] <- data.frame(
       step = 1L, action = "consider", variable = NA_character_,
@@ -631,23 +658,31 @@ run_exhaustive <- function(validated, method_key, criterion, base, candidates, c
 #' signal-to-noise table for every mapped auxiliary.
 #'
 #' @param validated The full validated data object from [validate_data()].
-#' @param method_key Character, `"fh_standard"` or `"fh_me"`. Determines
-#'   which registered estimator every candidate is genuinely refit with.
+#' @param method_key Character, `"fh_standard"`, `"fh_me"`, or (Phase S3)
+#'   `"fh_spatial"`. Determines which registered estimator every candidate
+#'   is genuinely refit with -- "selection runs within the spatial model"
+#'   means literally this: every candidate in every search strategy is a
+#'   genuine `fit_fh_spatial()` call, exactly as Phase 4 established for
+#'   `"fh_me"`.
 #' @param criterion Character, one of `sae_selection_config$criteria`.
 #' @param search Character, one of `sae_selection_config$searches`.
 #' @param force_include,force_exclude Character vectors of auxiliary names.
 #' @param progress_callback Optional `function(current, total)`.
 #' @param config List as [sae_selection_config].
+#' @param spatial The validated spatial input from
+#'   [validate_spatial_input()] (`R/utils_spatial.R`), required when
+#'   `method_key == "fh_spatial"`; ignored otherwise.
 #' @return A list: `method`, `criterion`, `search`, `force_include`,
 #'   `force_exclude`, `auxiliaries` (the final selected subset), `path`
 #'   (the structured selection-path data frame), `result` (the final
-#'   model's uniform estimation result), `signal_to_noise` (`NULL` in
+#'   model's uniform estimation result), `signal_to_noise` (`NULL` outside
 #'   census mode), `warnings`, `error` (`NULL` on success), `converged`.
 select_auxiliaries <- function(validated, method_key,
                                criterion = sae_selection_config$default_criterion,
                                search = sae_selection_config$default_search,
                                force_include = character(0), force_exclude = character(0),
-                               progress_callback = NULL, config = sae_selection_config) {
+                               progress_callback = NULL, config = sae_selection_config,
+                               spatial = NULL) {
   stopifnot(criterion %in% config$criteria, search %in% config$searches)
 
   all_auxiliaries <- validated$roles$auxiliaries
@@ -685,7 +720,7 @@ select_auxiliaries <- function(validated, method_key,
   }
 
   runner <- .selection_runners[[search]]
-  outcome <- runner(validated, method_key, criterion, force_include, candidates, config, progress_callback)
+  outcome <- runner(validated, method_key, criterion, force_include, candidates, config, progress_callback, spatial)
 
   snr <- if (identical(validated$aux_mode, "survey")) compute_signal_to_noise(validated) else NULL
 
