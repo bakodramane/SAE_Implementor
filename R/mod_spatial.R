@@ -18,7 +18,8 @@ mod_spatial_ui <- function(id, i18n) {
       bslib::card_header(i18n$t("Spatial input (optional)")),
       bslib::card_body(
         shiny::p(i18n$t("Optional: supply domain coordinates or a precomputed spatial weights matrix here to enable spatial modelling in a later step. Skip this if you do not need a spatial model.")),
-        shiny::uiOutput(ns("body"))
+        shiny::uiOutput(ns("body")),
+        shiny::uiOutput(ns("morans_i"))
       )
     )
   )
@@ -29,14 +30,19 @@ mod_spatial_ui <- function(id, i18n) {
 #' @param id Character. Module namespace id.
 #' @param i18n A `shiny.i18n::Translator`.
 #' @param validated Reactive as returned by `mod_validate_server()` -- used
-#'   only to read the main dataset's `domain_id` values (in the main
-#'   dataset's row order), which is the order the returned spatial weights
-#'   matrix is aligned to. This module does not otherwise depend on the
+#'   to read the main dataset's `domain_id` values (in the main dataset's
+#'   row order), which is the order the returned spatial weights matrix is
+#'   aligned to, and (Phase S3) to compute the Moran's I diagnostic panel
+#'   once `W` is valid ([compute_spatial_diagnostics()],
+#'   `R/utils_spatial.R`). This module does not otherwise depend on the
 #'   main intake pipeline's mode or auxiliary choices.
 #' @return A reactive returning `NULL` until the spatial input is complete
 #'   enough to attempt validation, otherwise the list returned by
 #'   [validate_spatial_input()] (`errors`, `warnings`, `valid`, and, when
-#'   valid, `W`/`w_domain_ids`).
+#'   valid, `W`/`w_domain_ids`). As a side effect, once valid, also renders
+#'   the Moran's I spatial-autocorrelation diagnostic (on the direct
+#'   estimates and on OLS regression residuals) so a user can justify
+#'   choosing the spatial model rather than assume it.
 mod_spatial_server <- function(id, i18n, validated) {
   shiny::moduleServer(id, function(input, output, session) {
     ns <- session$ns
@@ -166,6 +172,44 @@ mod_spatial_server <- function(id, i18n, validated) {
           method = method, k = k_val, distance_km = dist_val
         )
       }
+    })
+
+    # The Moran's I diagnostic (Phase S3, CLAUDE.md section A5.5): lets a
+    # user JUSTIFY choosing the spatial model on their own data rather than
+    # assume it because the auxiliaries happen to come from a census.
+    # Deliberately computed as soon as W is valid, not gated on estimation
+    # having been run -- see compute_spatial_diagnostics()'s own
+    # documentation (R/utils_spatial.R) for why its residual test uses a
+    # self-contained OLS fit rather than requiring a Fay-Herriot model.
+    output$morans_i <- shiny::renderUI({
+      v <- validated()
+      r <- result()
+      shiny::req(v, isTRUE(v$valid), r, isTRUE(r$valid))
+
+      diag <- tryCatch(compute_spatial_diagnostics(v, r), error = function(e) e)
+      if (inherits(diag, "error")) {
+        return(shiny::div(
+          class = "text-warning",
+          sprintf(i18n$t("Moran's I could not be computed: %s"), conditionMessage(diag))
+        ))
+      }
+
+      direct_interp <- interpret_morans_i(diag$direct)
+      resid_interp <- if (!is.null(diag$residual)) interpret_morans_i(diag$residual) else NULL
+
+      shiny::tagList(
+        shiny::h5(i18n$t("Spatial autocorrelation diagnostic (Moran's I)")),
+        shiny::p(i18n$t("Moran's I tests whether domains that are close to each other tend to have more similar values than distant domains do -- the evidence that justifies choosing a spatial model, rather than assuming spatial correlation is present.")),
+        shiny::p(shiny::strong(i18n$t("Direct estimates:")), " ", format_issue(i18n, direct_interp)),
+        if (!is.null(resid_interp)) {
+          shiny::p(
+            shiny::strong(i18n$t("Regression residuals (after accounting for the mapped auxiliaries):")),
+            " ", format_issue(i18n, resid_interp)
+          )
+        } else {
+          shiny::p(class = "text-muted", i18n$t("The regression-residual Moran's I could not be computed for this data (too few in-sample domains relative to the mapped auxiliaries)."))
+        }
+      )
     })
 
     output$feedback <- shiny::renderUI({

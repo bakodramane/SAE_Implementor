@@ -46,9 +46,26 @@ mod_diagnostics_ui <- function(id, i18n) {
 #'   otherwise the result of [run_diagnostics()].
 mod_diagnostics_server <- function(id, i18n, parsed, validated, estimated, selected, print_css) {
   shiny::moduleServer(id, function(input, output, session) {
+    # Phase S3 wired the spatial model into Selection/Estimation, but
+    # run_diagnostics() (Phase 5) was built entirely around the standard/ME
+    # fit shape -- extract_in_sample_fit_quantities() (R/fct_diagnostics.R)
+    # reads fit$model$gamma, which fit_fh_spatial()'s emdi fit does not
+    # carry at all (verified empirically during this phase's development:
+    # NULL, not merely absent-by-name), so calling it on a spatial result
+    # would not fail loudly -- it would silently produce a mismatched-length
+    # gamma vector and propagate wrong numbers downstream, exactly what
+    # Principle 1 forbids. Diagnostics/report/dashboard for the spatial
+    # model are Phase S4's job (CLAUDE.md's SEBLUP build plan); until then,
+    # a spatial fit is refused here with a clear, translated, "not yet"
+    # message rather than reaching run_diagnostics() at all.
+    is_spatial_fit <- shiny::reactive({
+      e <- estimated()
+      !is.null(e) && isTRUE(e$converged) && identical(e$method, "fh_spatial")
+    })
+
     ready <- shiny::reactive({
       e <- estimated()
-      !is.null(e) && isTRUE(e$converged)
+      !is.null(e) && isTRUE(e$converged) && !isTRUE(is_spatial_fit())
     })
 
     diagnostics <- shiny::reactive({
@@ -57,6 +74,12 @@ mod_diagnostics_server <- function(id, i18n, parsed, validated, estimated, selec
     })
 
     output$summary <- shiny::renderUI({
+      if (isTRUE(is_spatial_fit())) {
+        return(shiny::div(
+          class = "text-muted",
+          i18n$t("Diagnostics and report for the spatial model are not yet available in this version -- they are planned for a later phase. The Estimation view above already shows the fitted spatial model and its coefficients.")
+        ))
+      }
       if (!ready()) {
         return(shiny::div(class = "text-muted", i18n$t("Complete estimation before viewing diagnostics.")))
       }

@@ -93,20 +93,27 @@ server <- function(input, output, session) {
   # spatial is Phase S1's end product (docs/SEBLUP-PLAN.md): NULL until the
   # spatial input is complete enough to validate, otherwise
   # validate_spatial_input()'s result (errors/warnings/valid, and, when
-  # valid, W keyed to domain_id). Not yet consumed anywhere -- Phase S2
-  # (SEBLUP estimator registration) is its first reader.
+  # valid, W keyed to domain_id). Consumed by fit_fh_spatial() (Phase S2)
+  # and, since Phase S3, by mod_selection_server()/mod_estimate_server()
+  # (to fit the spatial model) and internally by mod_spatial_server() itself
+  # (to render the Moran's I diagnostic once W is valid).
   spatial <- mod_spatial_server("spatial", i18n, validated)
 
   # selected is the Phase 4 selection core's end product: NULL until the
   # user runs selection, otherwise select_auxiliaries_with_contrast()'s
   # result (primary/contrast/divergence). mod_estimate_server falls back
   # to every mapped auxiliary when this is NULL or unconverged.
-  selected <- mod_selection_server("selection", i18n, validated)
+  # Phase S3 threads method (for correlation) and spatial (for W) into both
+  # Selection and Estimation, so either can dispatch to fit_fh_spatial()
+  # via the shared resolve_method_key() (R/fct_estimate.R) exactly as they
+  # already dispatch to fit_fh_standard()/fit_fh_me().
+  selected <- mod_selection_server("selection", i18n, validated, method, spatial)
   # estimated is the Phase 3 estimation core's end product: NULL until the
   # user runs estimation, otherwise the uniform fit_fh_standard()/
-  # fit_fh_me() result. Not yet consumed anywhere -- Phase 5 (diagnostics)
-  # is its first reader.
-  estimated <- mod_estimate_server("estimate", i18n, validated, selected)
+  # fit_fh_me()/fit_fh_spatial() result. Phase 5 (diagnostics) is its first
+  # reader; Phase S3 amended that reader to refuse a spatial result
+  # gracefully until Phase S4 (see R/mod_diagnostics.R).
+  estimated <- mod_estimate_server("estimate", i18n, validated, method, spatial, selected)
   # diagnosed is the Phase 5 diagnostics core's end product: NULL until
   # estimation has converged, otherwise run_diagnostics()'s result.
   # mod_diagnostics_server also mounts mod_report_server, which consumes

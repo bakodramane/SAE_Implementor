@@ -4,11 +4,15 @@
 #' spatial input layer, per CLAUDE.md section A12.
 #'
 #' @format A list with `default_k` (the default number of neighbours for
-#'   the k-nearest-neighbours construction method) and `default_method`
-#'   (`"knn"` or `"band"`).
+#'   the k-nearest-neighbours construction method), `default_method`
+#'   (`"knn"` or `"band"`), and `morans_i_alpha` (the significance level
+#'   [interpret_morans_i()] uses to decide "significant" -- CLAUDE.md
+#'   section A12's "no hard-coded thresholds" rule applied to the Moran's I
+#'   diagnostic).
 sae_spatial_config <- list(
   default_k = 5L,
-  default_method = "knn"
+  default_method = "knn",
+  morans_i_alpha = 0.05
 )
 
 #' Guess spatial-input column roles from header names
@@ -401,4 +405,138 @@ read_precomputed_weights_csv <- function(path) {
   }
   dimnames(mat) <- list(ids, names(df)[-1])
   list(ok = TRUE, W = mat)
+}
+
+# ---- Moran's I: the diagnostic that JUSTIFIES the spatial model (Phase S3, CLAUDE.md A5.5) ---
+#
+# The spatial model borrows strength from neighbouring domains; that is
+# only a good idea if the data actually show spatial autocorrelation. This
+# lets a user check that on their own data rather than assume it because
+# the auxiliaries happen to come from a census.
+
+#' Compute Moran's I for a set of values against a spatial weights matrix
+#'
+#' Re-keys/subsets `w` to `domain_ids` via [subset_weights_to_domains()]
+#' (Invariant 3, CLAUDE.md section A5.5: `w`'s existing row order is never
+#' trusted) -- this also re-row-standardises when `domain_ids` is a strict
+#' subset of `w_domain_ids`, which is exactly the case when computing
+#' Moran's I on direct estimates with out-of-sample domains present (they
+#' have no direct estimate to test).
+#'
+#' Builds the `listw` object directly from the matrix via
+#' `spdep::mat2listw()`, since neither [build_spatial_weights()] nor the
+#' precomputed-W upload path retains the underlying `spdep` neighbour
+#' (`nb`) list -- verified to run under native R (this phase's own
+#' exploration); not separately spike-verified under WASM (see
+#' `docs/spatial-spike/WASM-RESULTS.md`), flagged for Phase S6
+#' re-verification alongside `spdep::dnearneigh()`, which carries the
+#' identical caveat for the same reason.
+#'
+#' `alternative = "two.sided"` is a deliberate departure from
+#' `spdep::moran.test()`'s own default (`"greater"`, one-sided for positive
+#' autocorrelation only): [interpret_morans_i()] must also recognise
+#' significant NEGATIVE autocorrelation (neighbouring domains more
+#' DIFFERENT than chance), which the one-sided default would silently
+#' mis-report as "not significant" regardless of how extreme it was.
+#'
+#' @param values Numeric vector.
+#' @param domain_ids Character, same length/order as `values`.
+#' @param w Square weights matrix (any row/col order; need not already be
+#'   restricted to `domain_ids`).
+#' @param w_domain_ids Character, `w`'s current row/col order.
+#' @return A list: `statistic`, `expectation`, `variance`, `p_value`, `n`.
+compute_morans_i <- function(values, domain_ids, w, w_domain_ids) {
+  domain_ids <- as.character(domain_ids)
+  stopifnot(length(values) == length(domain_ids))
+  w_use <- subset_weights_to_domains(w, w_domain_ids, domain_ids)
+  # Same informational, non-actionable "neighbour object has N sub-graphs"
+  # warning documented and suppressed in build_spatial_weights() above --
+  # several disconnected neighbour components is a real graph property, not
+  # a defect, and is unrelated to the zero-neighbour (isolated-domain) case
+  # that IS caught and surfaced elsewhere.
+  listw <- suppressWarnings(spdep::mat2listw(w_use, style = "W", zero.policy = TRUE))
+  mt <- spdep::moran.test(values, listw, zero.policy = TRUE, alternative = "two.sided")
+  list(
+    statistic = unname(mt$estimate[["Moran I statistic"]]),
+    expectation = unname(mt$estimate[["Expectation"]]),
+    variance = unname(mt$estimate[["Variance"]]),
+    p_value = mt$p.value,
+    n = length(values)
+  )
+}
+
+#' Plain-language interpretation of a Moran's I result
+#'
+#' Returns an issue-shaped object (`key`/`params`, [format_issue()]-compatible)
+#' rather than raw text, so the EN/FR wording goes through the same single
+#' source of truth (`inst/i18n/translations.json`) as every other message
+#' in the app.
+#'
+#' @param mi A result from [compute_morans_i()].
+#' @param alpha Numeric significance level.
+#' @return A list: `key`, `params`, `significant` (logical), `direction`
+#'   (`"positive"`/`"negative"`/`"none"`).
+interpret_morans_i <- function(mi, alpha = sae_spatial_config$morans_i_alpha) {
+  significant <- !is.na(mi$p_value) && mi$p_value < alpha
+  direction <- if (!significant) "none" else if (mi$statistic > mi$expectation) "positive" else "negative"
+
+  key <- switch(direction,
+    positive = "Moran's I = %.4f (p = %.4g): positive and statistically significant spatial autocorrelation. Domains that are close to each other tend to have more similar values than distant domains do -- evidence in favour of the spatial model.",
+    negative = "Moran's I = %.4f (p = %.4g): negative and statistically significant spatial autocorrelation. Neighbouring domains tend to have more DIFFERENT values than distant domains do -- unusual for most agricultural or socio-economic data; check the neighbour structure before concluding the spatial model is warranted.",
+    "Moran's I = %.4f (p = %.4g): no statistically significant spatial autocorrelation detected. This does not rule out a spatial model, but it does not provide positive evidence for one either -- the standard (non-spatial) model may serve just as well."
+  )
+  list(key = key, params = list(mi$statistic, mi$p_value), significant = significant, direction = direction)
+}
+
+#' Compute the Moran's I spatial-autocorrelation diagnostic pair (CLAUDE.md A5.5)
+#'
+#' Two Moran's I tests, both from the same domain_id-keyed `W`:
+#' 1. **Direct estimates** (in-sample domains only, since out-of-sample
+#'    domains have none): is there spatial pattern in the raw data at all?
+#' 2. **Regression residuals**: after regressing the direct estimates on
+#'    the currently mapped auxiliaries (plain OLS, in-sample domains),
+#'    does spatial pattern remain? This is the sharper of the two
+#'    diagnostics (CLAUDE.md's spike, `docs/spatial-spike/NATIVE-BASELINE.md`
+#'    D5, found exactly this pattern on real data: direct estimates alone
+#'    can show no significant autocorrelation while the residual after
+#'    accounting for auxiliaries shows strong, highly significant
+#'    autocorrelation, or vice versa).
+#'
+#' Deliberately computed via a plain `stats::lm()` fit here rather than by
+#' requiring a Fay-Herriot model (standard or spatial) to already have been
+#' run: this diagnostic exists precisely to help decide *whether to run the
+#' spatial model in the first place*, so it must not depend on having run
+#' it (or any FH fit) already. The spike's own D5 residual (`direct_est -
+#' Xb` using the spatial fit's own regression coefficients) is numerically
+#' close to an OLS residual on the same auxiliaries -- both are testing the
+#' same thing, "spatial pattern left over after the linear auxiliary
+#' effect" -- so OLS is used here as the self-contained equivalent.
+#'
+#' @param validated The full validated data object from [validate_data()].
+#' @param spatial The validated spatial input from [validate_spatial_input()].
+#'   Must have `valid == TRUE`.
+#' @return A list: `direct` (a [compute_morans_i()] result), `residual`
+#'   (a [compute_morans_i()] result, or `NULL` if the regression could not
+#'   be fit -- e.g. too few in-sample domains relative to auxiliaries).
+compute_spatial_diagnostics <- function(validated, spatial) {
+  stopifnot(isTRUE(spatial$valid))
+  in_sample <- !validated$out_of_sample
+  domain_ids <- as.character(validated$data[[validated$roles$domain_id]])[in_sample]
+  direct <- suppressWarnings(as.numeric(as.character(validated$data[[validated$roles$direct_est]])))[in_sample]
+
+  direct_mi <- compute_morans_i(direct, domain_ids, spatial$W, spatial$w_domain_ids)
+
+  auxiliaries <- validated$roles$auxiliaries
+  rhs <- if (length(auxiliaries) == 0) "1" else paste(auxiliaries, collapse = " + ")
+  df <- validated$data[in_sample, , drop = FALSE]
+  df[[".direct"]] <- direct
+  ols <- tryCatch(stats::lm(stats::as.formula(paste(".direct ~", rhs)), data = df), error = function(e) NULL)
+
+  residual_mi <- if (!is.null(ols)) {
+    compute_morans_i(stats::residuals(ols), domain_ids, spatial$W, spatial$w_domain_ids)
+  } else {
+    NULL
+  }
+
+  list(direct = direct_mi, residual = residual_mi)
 }
